@@ -1,11 +1,21 @@
-<script setup></script>
+
+<script setup>
+import { RouterView } from 'vue-router'
+import AppNavigation from './components/AppNavigation.vue'
+</script>
 
 <template>
-  <h1>You did it!</h1>
-  <p>
-    Visit <a href="https://vuejs.org/" target="_blank" rel="noopener">vuejs.org</a> to read the
-    documentation
-  </p>
+  <AppNavigation />
+
+  <main class="main-content">
+    <RouterView />
+  </main>
 </template>
 
-<style scoped></style>
+<style scoped>
+.main-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+</style>
