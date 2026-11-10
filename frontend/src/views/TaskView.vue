@@ -1,10 +1,12 @@
 <script setup>
-import { reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, reactive, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useTasks } from '../composables/useTasks'
 
+const route = useRoute()
 const router = useRouter()
-const { addTask } = useTasks()
+
+const { tasks, addTask, updateTask } = useTasks()
 
 const error = ref('')
 
@@ -19,6 +21,14 @@ const categories = [
   'Other'
 ]
 
+const isEditing = computed(() => Boolean(route.params.id))
+
+const existingTask = computed(() =>
+  tasks.value.find(task =>
+    task.id === route.params.id && !task.isArchived
+  )
+)
+
 const form = reactive({
   name: '',
   category: '',
@@ -29,8 +39,40 @@ const form = reactive({
   recurrenceUnit: 'months'
 })
 
+function loadForm() {
+  error.value = ''
+
+  const task = existingTask.value
+
+  if (isEditing.value && !task) {
+    error.value = 'Task not found.'
+    return
+  }
+
+  Object.assign(form, {
+    name: task?.name ?? '',
+    category: task?.category ?? '',
+    dueDate: task?.dueDate ?? '',
+    description: task?.description ?? '',
+    isRecurring: task?.isRecurring ?? false,
+    recurrenceInterval: task?.recurrenceInterval ?? 1,
+    recurrenceUnit: task?.recurrenceUnit ?? 'months'
+  })
+}
+
+watch(
+  () => route.params.id,
+  loadForm,
+  { immediate: true }
+)
+
 function saveTask() {
   error.value = ''
+
+  if (isEditing.value && !existingTask.value) {
+    error.value = 'Task not found.'
+    return
+  }
 
   if (!form.name.trim()) {
     error.value = 'Please enter a task name.'
@@ -56,7 +98,7 @@ function saveTask() {
     return
   }
 
-  addTask({
+  const taskData = {
     name: form.name.trim(),
     category: form.category,
     dueDate: form.dueDate,
@@ -68,7 +110,18 @@ function saveTask() {
     recurrenceUnit: form.isRecurring
       ? form.recurrenceUnit
       : null
-  })
+  }
+
+  if (isEditing.value) {
+    const success = updateTask(route.params.id, taskData)
+
+    if (!success) {
+      error.value = 'Unable to update this task.'
+      return
+    }
+  } else {
+    addTask(taskData)
+  }
 
   router.push('/dashboard')
 }
@@ -76,16 +129,28 @@ function saveTask() {
 
 <template>
   <div class="task-page">
-    <div class="page-header">
-      <h1>Add Maintenance Task</h1>
-      <p>Create a new task to keep track of your home maintenance.</p>
+    <div class="page-header">  
+      <h1>
+        {{ isEditing ? 'Edit Maintenance Task' : 'Add Maintenance Task' }}
+      </h1>
+      <p>
+        {{
+          isEditing
+            ? 'Update the details of your maintenance task.'
+            : 'Create a new task to keep track of your home maintenance.'
+        }}
+      </p>
     </div>
 
-    <form class="task-form" @submit.prevent="saveTask">
-      <div v-if="error" class="error-message" role="alert">
+    <div v-if="error" class="error-message" role="alert">
         {{ error }}
-      </div>
+    </div>
 
+    <form
+      v-if="!isEditing || existingTask"
+      class="task-form"
+      @submit.prevent="saveTask"
+    >
       <div class="form-group">
         <label for="task-name">Task Name *</label>
         <input
@@ -170,7 +235,7 @@ function saveTask() {
         </RouterLink>
 
         <button type="submit" class="save-button">
-          Save Task
+          {{ isEditing ? 'Save Changes' : 'Save Task' }}
         </button>
       </div>
     </form>

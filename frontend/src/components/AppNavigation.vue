@@ -10,6 +10,7 @@
         <RouterLink to="/dashboard">Dashboard</RouterLink>
         <RouterLink to="/tasks/new">Add Task</RouterLink>
         <RouterLink to="/history">History</RouterLink>
+        <RouterLink to="/archived">Archived</RouterLink>
         <RouterLink to="/login">Login</RouterLink>
       </nav>
     </div>

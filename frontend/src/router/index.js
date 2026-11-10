@@ -4,6 +4,7 @@ import LoginView from '../views/LoginView.vue';
 import DashboardView from '../views/DashboardView.vue';
 import TaskView from '../views/TaskView.vue';
 import HistoryView from '../views/HistoryView.vue';
+import ArchivedView from '../views/ArchivedView.vue';
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -28,9 +29,19 @@ const router = createRouter({
         component: TaskView
     },
     {
+        path: '/tasks/:id/edit',
+        name: 'edit-task',
+        component: TaskView
+    },
+    {
         path: '/history',
         name: 'history',
         component: HistoryView
+    },
+    {
+        path: '/archived',
+        name: 'archived',
+        component: ArchivedView
     }
   ]
 })

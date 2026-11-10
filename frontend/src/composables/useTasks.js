@@ -125,12 +125,57 @@ export function useTasks() {
     return true
   }
 
+  function updateTask(taskId, updatedData) {
+    const task = tasks.value.find(item => item.id === taskId)
+
+    if (!task || task.isArchived) {
+      return false
+    }
+
+    Object.assign(task, {
+      name: updatedData.name,
+      category: updatedData.category,
+      dueDate: updatedData.dueDate,
+      description: updatedData.description,
+      isRecurring: updatedData.isRecurring,
+      recurrenceInterval: updatedData.recurrenceInterval,
+      recurrenceUnit: updatedData.recurrenceUnit
+    })
+
+    return true
+  }
+
+  function archiveTask(taskId) {
+    const task = tasks.value.find(item => item.id === taskId)
+
+    if (!task || task.isArchived) {
+      return false
+    }
+
+    task.isArchived = true
+    return true
+  }
+
+  function restoreTask(taskId) {
+    const task = tasks.value.find(item => item.id === taskId)
+
+    if (!task || !task.isArchived) {
+      return false
+    }
+
+    task.isArchived = false
+    return true
+  }
+
   return {
     tasks,
     history,
     activeTasks,
     completedTasks,
     addTask,
-    completeTask
+    completeTask,
+    updateTask,
+    archiveTask,
+    restoreTask
   }
 }

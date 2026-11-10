@@ -3,7 +3,7 @@ import { computed, reactive, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useTasks } from '../composables/useTasks'
 
-const { tasks, history, completeTask } = useTasks()
+const { tasks, history, completeTask, archiveTask } = useTasks()
 
 const selectedTask = ref(null)
 const completionError = ref('')
@@ -63,6 +63,16 @@ function saveCompletion() {
     closeCompletion()
   } else {
     completionError.value = 'Unable to complete this task.'
+  }
+}
+
+function confirmArchive(task) {
+  const confirmed = window.confirm(
+    `Are you sure you want to archive "${task.name}"?`
+  )
+
+  if (confirmed) {
+    archiveTask(task.id)
   }
 }
 
@@ -181,15 +191,32 @@ function formatDate(date) {
                 >
                   {{ getTaskStatus(task) }}
                 </span>
-              </td>             
+              </td>                     
               <td>
-                <button
-                  type="button"
-                  class="complete-button"
-                  @click="openCompletion(task)"
-                >
-                  Complete
-                </button>
+                <div class="task-actions">
+                  <RouterLink
+                    :to="`/tasks/${task.id}/edit`"
+                    class="edit-button"
+                  >
+                    Edit
+                  </RouterLink>
+
+                  <button
+                    type="button"
+                    class="complete-button"
+                    @click="openCompletion(task)"
+                  >
+                    Complete
+                  </button>
+
+                  <button
+                    type="button"
+                    class="archive-button"
+                    @click="confirmArchive(task)"
+                  >
+                    Archive
+                  </button>
+                </div>
               </td>
             </tr>
 
@@ -512,5 +539,38 @@ td {
 .completion-error {
   color: #b91c1c;
 }
+
+
+.task-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.edit-button,
+.archive-button {
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.edit-button {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+.archive-button {
+  background: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
+}
+
+.archive-button:hover {
+  background: #e5e7eb;
+}
+
 
 </style>
