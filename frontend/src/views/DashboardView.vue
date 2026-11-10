@@ -1,52 +1,9 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import { useTasks } from '../composables/useTasks'
 
-// Example tasks until we connect the database.
-const tasks = ref([
-  {
-    id: 1,
-    name: 'Replace HVAC Filter',
-    category: 'HVAC',
-    dueDate: '2026-11-15',
-    status: 'pending'
-  },
-  {
-    id: 2,
-    name: 'Clean Gutters',
-    category: 'Exterior',
-    dueDate: '2026-11-01',
-    status: 'pending'
-  },
-  {
-    id: 3,
-    name: 'Test Smoke Detectors',
-    category: 'Safety',
-    dueDate: '2026-12-01',
-    status: 'pending'
-  },
-  {
-    id: 4,
-    name: 'Check Water Heater',
-    category: 'Plumbing',
-    dueDate: '2026-11-20',
-    status: 'pending'
-  },
-  {
-    id: 5,
-    name: 'Clean Dryer Vent',
-    category: 'Appliances',
-    dueDate: '2026-10-20',
-    status: 'completed'
-  },
-  {
-    id: 6,
-    name: 'Inspect Door Seals',
-    category: 'Exterior',
-    dueDate: '2026-10-25',
-    status: 'completed'
-  }
-])
+const { tasks } = useTasks()
 
 // Get today's local date in YYYY-MM-DD format.
 const today = new Date()
@@ -72,13 +29,16 @@ const overdueCount = computed(() =>
 
 const completedCount = computed(() =>
   tasks.value.filter(task =>
+    !task.isArchived &&
     task.status === 'completed'
   ).length
 )
 
 const activeTasks = computed(() =>
   tasks.value
-    .filter(task => task.status === 'pending')
+    .filter(task =>
+      !task.isArchived && task.status === 'pending'
+    )
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
 )
 
