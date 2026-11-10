@@ -1,6 +1,149 @@
+<script setup>
+import { computed, ref } from 'vue'
+import { useTasks } from '../composables/useTasks'
+
+const { history } = useTasks()
+
+const search = ref('')
+
+const filteredHistory = computed(() =>
+  history.value
+    .filter(record =>
+      record.taskName.toLowerCase().includes(
+        search.value.toLowerCase()
+      )
+    )
+    .sort((a, b) =>
+      b.completedDate.localeCompare(a.completedDate)
+    )
+)
+
+function formatDate(date) {
+  return new Date(`${date}T00:00:00`).toLocaleDateString(
+    'en-US',
+    {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric'
+    }
+  )
+}
+
+function formatCost(cost) {
+  return Number(cost).toLocaleString('en-US', {
+    style: 'currency',
+    currency: 'USD'
+  })
+}
+</script>
+
 <template>
-  <section>
-    <h1>Maintenance History</h1>
-    <p>Review your completed maintenance tasks.</p>
-  </section>
+  <div class="history-page">
+    <div class="page-header">
+      <h1>Maintenance History</h1>
+      <p>Review maintenance work you've completed.</p>
+    </div>
+
+    <div class="history-card">
+      <div class="history-toolbar">
+        <input
+          v-model="search"
+          type="search"
+          placeholder="Search completed tasks..."
+          aria-label="Search completed tasks"
+        />
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Task</th>
+              <th>Category</th>
+              <th>Completed</th>
+              <th>Cost</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr
+              v-for="record in filteredHistory"
+              :key="record.id"
+            >
+              <td>{{ record.taskName }}</td>
+              <td>{{ record.category }}</td>
+              <td>{{ formatDate(record.completedDate) }}</td>
+              <td>{{ formatCost(record.cost) }}</td>
+              <td>{{ record.notes || '—' }}</td>
+            </tr>
+
+            <tr v-if="filteredHistory.length === 0">
+              <td colspan="5" class="empty-message">
+                No maintenance history found.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 </template>
+
+<style scoped>
+.page-header {
+  margin-bottom: 28px;
+}
+
+.page-header h1 {
+  margin-bottom: 8px;
+}
+
+.history-card {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.history-toolbar {
+  padding: 20px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.history-toolbar input {
+  width: 100%;
+  max-width: 350px;
+  padding: 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+th,
+td {
+  padding: 16px 20px;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 14px;
+}
+
+th {
+  background: #f9fafb;
+  color: #6b7280;
+}
+
+.empty-message {
+  text-align: center;
+  padding: 30px;
+  color: #6b7280;
+}
+</style>

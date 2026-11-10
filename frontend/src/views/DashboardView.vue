@@ -1,9 +1,70 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useTasks } from '../composables/useTasks'
 
-const { tasks } = useTasks()
+const { tasks, history, completeTask } = useTasks()
+
+const selectedTask = ref(null)
+const completionError = ref('')
+
+function getLocalDate() {
+  const date = new Date()
+
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0')
+  ].join('-')
+}
+
+const completionForm = reactive({
+  completedDate: getLocalDate(),
+  cost: '',
+  notes: ''
+})
+
+function openCompletion(task) {
+  selectedTask.value = task
+  completionError.value = ''
+  completionForm.completedDate = getLocalDate()
+  completionForm.cost = ''
+  completionForm.notes = ''
+}
+
+function closeCompletion() {
+  selectedTask.value = null
+}
+
+function saveCompletion() {
+  completionError.value = ''
+
+  if (!completionForm.completedDate) {
+    completionError.value = 'Please enter a completion date.'
+    return
+  }
+
+  if (
+    completionForm.cost !== '' &&
+    (!Number.isFinite(Number(completionForm.cost)) ||
+      Number(completionForm.cost) < 0)
+  ) {
+    completionError.value = 'Please enter a valid cost.'
+    return
+  }
+
+  const success = completeTask(selectedTask.value.id, {
+    completedDate: completionForm.completedDate,
+    cost: completionForm.cost,
+    notes: completionForm.notes
+  })
+
+  if (success) {
+    closeCompletion()
+  } else {
+    completionError.value = 'Unable to complete this task.'
+  }
+}
 
 // Get today's local date in YYYY-MM-DD format.
 const today = new Date()
@@ -27,12 +88,7 @@ const overdueCount = computed(() =>
   ).length
 )
 
-const completedCount = computed(() =>
-  tasks.value.filter(task =>
-    !task.isArchived &&
-    task.status === 'completed'
-  ).length
-)
+const completedCount = computed(() => history.value.length)
 
 const activeTasks = computed(() =>
   tasks.value
@@ -109,6 +165,7 @@ function formatDate(date) {
               <th>Category</th>
               <th>Due Date</th>
               <th>Status</th>
+              <th>Actions</th>
             </tr>
           </thead>
 
@@ -124,11 +181,20 @@ function formatDate(date) {
                 >
                   {{ getTaskStatus(task) }}
                 </span>
+              </td>             
+              <td>
+                <button
+                  type="button"
+                  class="complete-button"
+                  @click="openCompletion(task)"
+                >
+                  Complete
+                </button>
               </td>
             </tr>
 
             <tr v-if="activeTasks.length === 0">
-              <td colspan="4" class="empty-message">
+              <td colspan="5" class="empty-message">
                 No active maintenance tasks found.
               </td>
             </tr>
@@ -136,6 +202,76 @@ function formatDate(date) {
         </table>
       </div>
     </section>
+    <div
+      v-if="selectedTask"
+      class="modal-overlay"
+      @click.self="closeCompletion"
+    >
+      <div
+        class="completion-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="completion-title"
+      >
+        <h2 id="completion-title">
+          Complete Maintenance Task
+        </h2>
+
+        <p>{{ selectedTask.name }}</p>
+
+        <form @submit.prevent="saveCompletion">
+          <div class="modal-field">
+            <label for="completed-date">Completion Date</label>
+            <input
+              id="completed-date"
+              v-model="completionForm.completedDate"
+              type="date"
+              required
+            />
+          </div>
+
+          <div class="modal-field">
+            <label for="completion-cost">Cost ($)</label>
+            <input
+              id="completion-cost"
+              v-model="completionForm.cost"
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="0.00"
+            />
+          </div>
+
+          <div class="modal-field">
+            <label for="completion-notes">Notes</label>
+            <textarea
+              id="completion-notes"
+              v-model="completionForm.notes"
+              rows="3"
+              placeholder="Add any notes about the work..."
+            ></textarea>
+          </div>
+
+          <p v-if="completionError" class="completion-error" role="alert">
+            {{ completionError }}
+          </p>
+
+          <div class="modal-actions">
+            <button
+              type="button"
+              class="cancel-button"
+              @click="closeCompletion"
+            >
+              Cancel
+            </button>
+
+            <button type="submit" class="save-completion-button">
+              Save Completion
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -286,4 +422,95 @@ td {
     padding: 12px;
   }
 }
+
+
+.complete-button {
+  background: #16a34a;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.complete-button:hover {
+  background: #15803d;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  z-index: 1000;
+}
+
+.completion-modal {
+  background: white;
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 28px;
+  border-radius: 10px;
+}
+
+.completion-modal h2 {
+  margin: 0 0 8px;
+}
+
+.completion-modal > p {
+  margin-bottom: 24px;
+}
+
+.modal-field {
+  margin-bottom: 18px;
+}
+
+.modal-field label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.modal-field input,
+.modal-field textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.cancel-button,
+.save-completion-button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.cancel-button {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.save-completion-button {
+  background: #2563eb;
+  color: white;
+}
+
+.completion-error {
+  color: #b91c1c;
+}
+
 </style>
