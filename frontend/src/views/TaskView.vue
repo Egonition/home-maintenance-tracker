@@ -1,5 +1,5 @@
 <script setup>
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useTasks } from '../composables/useTasks'
 
@@ -10,16 +10,38 @@ const { tasks, addTask, updateTask } = useTasks()
 
 const error = ref('')
 
-const categories = [
-  'HVAC',
-  'Plumbing',
-  'Electrical',
-  'Appliances',
-  'Exterior',
-  'Interior',
-  'Safety',
-  'Other'
-]
+const categories = ref([])
+const categoriesLoading = ref(true)
+const categoriesError = ref('')
+
+async function loadCategories() {
+  categoriesLoading.value = true
+  categoriesError.value = ''
+
+  try {
+    const response = await fetch('/api/categories.php')
+
+    if (!response.ok) {
+      throw new Error('Failed to load categories.')
+    }
+
+    const data = await response.json()
+
+    if (!Array.isArray(data)) {
+      throw new Error('Invalid categories response.')
+    }
+
+    categories.value = data
+  } catch (err) {
+    console.error('Error loading categories:', err)
+    categoriesError.value =
+      'Unable to load categories. Please try again.'
+  } finally {
+    categoriesLoading.value = false
+  }
+}
+
+onMounted(loadCategories)
 
 const isEditing = computed(() => Boolean(route.params.id))
 
@@ -68,6 +90,20 @@ watch(
 
 function saveTask() {
   error.value = ''
+  
+  if (categoriesLoading.value || categoriesError.value) {
+    error.value = 'Please wait for the categories to load.'
+    return
+  }
+
+  if (
+    !categories.value.some(
+      category => category.category_name === form.category
+    )
+  ) {
+    error.value = 'Please select a valid category.'
+    return
+  }
 
   if (isEditing.value && !existingTask.value) {
     error.value = 'Task not found.'
@@ -165,16 +201,32 @@ function saveTask() {
 
       <div class="form-group">
         <label for="category">Category *</label>
-        <select id="category" v-model="form.category" required>
-          <option value="">Select a category</option>
+        <select
+          id="category"
+          v-model="form.category"
+          :disabled="categoriesLoading || !!categoriesError"
+          required
+        >
+          <option value="">
+            {{
+              categoriesLoading
+                ? 'Loading categories...'
+                : 'Select a category'
+            }}
+          </option>
+
           <option
             v-for="category in categories"
-            :key="category"
-            :value="category"
+            :key="category.category_id"
+            :value="category.category_name"
           >
-            {{ category }}
+            {{ category.category_name }}
           </option>
         </select>
+
+        <p v-if="categoriesError" class="error-message">
+          {{ categoriesError }}
+        </p>
       </div>
 
       <div class="form-group">
