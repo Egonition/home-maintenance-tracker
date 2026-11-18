@@ -1,0 +1,65 @@
+<?php
+
+header('Content-Type: application/json');
+header('Cache-Control: no-store');
+
+if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+    http_response_code(405);
+    echo json_encode([
+        'error' => 'Method not allowed.'
+    ]);
+    exit;
+}
+
+require_once __DIR__ . '/../../config/session.php';
+
+// Check whether a user is logged in
+if (!isset($_SESSION['user_id'])) {
+    http_response_code(401);
+    echo json_encode([
+        'authenticated' => false,
+        'user' => null
+    ]);
+    exit;
+}
+
+require_once __DIR__ . '/../../config/database.php';
+
+try {
+    $stmt = $pdo->prepare(
+        'SELECT user_id, first_name, last_name, email
+         FROM users
+         WHERE user_id = ?'
+    );
+
+    $stmt->execute([$_SESSION['user_id']]);
+
+    $user = $stmt->fetch();
+
+    if (!$user) {
+        $_SESSION = [];
+        session_destroy();
+
+        http_response_code(401);
+        echo json_encode([
+            'authenticated' => false,
+            'user' => null
+        ]);
+        exit;
+    }
+
+    $user['user_id'] = (int) $user['user_id'];
+
+    echo json_encode([
+        'authenticated' => true,
+        'user' => $user
+    ]);
+
+} catch (PDOException $e) {
+    error_log($e->getMessage());
+
+    http_response_code(500);
+    echo json_encode([
+        'error' => 'Unable to verify session.'
+    ]);
+}
