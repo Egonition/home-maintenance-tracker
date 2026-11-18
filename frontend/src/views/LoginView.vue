@@ -68,7 +68,7 @@ async function submitForm() {
       success.value = 'Account created successfully! You can now log in.'
     } else {
       await login(form.email.trim(), form.password)
-      router.push('/dashboard')
+      await router.replace('/dashboard')
     }
   } catch (err) {
     error.value = err.message || 'Something went wrong.'

@@ -14,12 +14,13 @@ const {
 
 const loggingOut = ref(false)
 
+
 async function handleLogout() {
   loggingOut.value = true
 
   try {
     await logout()
-    router.push('/login')
+    await router.replace('/login')
   } catch (error) {
     window.alert('Unable to log out. Please try again.')
   } finally {

@@ -1,12 +1,8 @@
 <script setup>
-import { onMounted } from 'vue'
-import { RouterView } from 'vue-router'
 import AppNavigation from './components/AppNavigation.vue'
-import { useAuth } from './composables/useAuth'
+import { useAuth } from './composables/useAuth.js'
 
-const { checkSession, authLoading } = useAuth()
-
-onMounted(checkSession)
+const { authLoading } = useAuth()
 </script>
 
 
