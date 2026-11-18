@@ -1,6 +1,363 @@
+<script setup>
+import { reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { useAuth } from '../composables/useAuth'
+
+const router = useRouter()
+const { login, register } = useAuth()
+
+const isRegistering = ref(false)
+const loading = ref(false)
+const error = ref('')
+const success = ref('')
+
+const form = reactive({
+  firstName: '',
+  lastName: '',
+  email: '',
+  password: '',
+  confirmPassword: ''
+})
+
+function switchMode(registerMode) {
+  isRegistering.value = registerMode
+  error.value = ''
+  success.value = ''
+  form.password = ''
+  form.confirmPassword = ''
+}
+
+async function submitForm() {
+  error.value = ''
+  success.value = ''
+
+  if (!form.email.trim() || !form.password) {
+    error.value = 'Please enter your email and password.'
+    return
+  }
+
+  if (isRegistering.value) {
+    if (!form.firstName.trim() || !form.lastName.trim()) {
+      error.value = 'Please enter your first and last name.'
+      return
+    }
+
+    if (form.password.length < 8) {
+      error.value = 'Password must be at least 8 characters.'
+      return
+    }
+
+    if (form.password !== form.confirmPassword) {
+      error.value = 'Passwords do not match.'
+      return
+    }
+  }
+
+  loading.value = true
+
+  try {
+    if (isRegistering.value) {
+      await register({
+        first_name: form.firstName.trim(),
+        last_name: form.lastName.trim(),
+        email: form.email.trim(),
+        password: form.password
+      })
+
+      switchMode(false)
+      success.value = 'Account created successfully! You can now log in.'
+    } else {
+      await login(form.email.trim(), form.password)
+      router.push('/dashboard')
+    }
+  } catch (err) {
+    error.value = err.message || 'Something went wrong.'
+  } finally {
+    loading.value = false
+  }
+}
+</script>
+
 <template>
-  <section>
-    <h1>Login</h1>
-    <p>Sign in to your Home Maintenance Tracker account.</p>
-  </section>
+  <div class="auth-page">
+    <div class="auth-heading">
+      <h1>Home Maintenance Tracker</h1>
+      <p>Keep your home maintenance organized.</p>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button
+          type="button"
+          :class="{ active: !isRegistering }"
+          :disabled="loading"
+          @click="switchMode(false)"
+        >
+          Login
+        </button>
+
+        <button
+          type="button"
+          :class="{ active: isRegistering }"
+          :disabled="loading"
+          @click="switchMode(true)"
+        >
+          Create Account
+        </button>
+      </div>
+
+      <h2>
+        {{ isRegistering ? 'Create an Account' : 'Welcome Back' }}
+      </h2>
+
+      <div v-if="error" class="error-message" role="alert">
+        {{ error }}
+      </div>
+
+      <div v-if="success" class="success-message" role="status">
+        {{ success }}
+      </div>
+
+      <form @submit.prevent="submitForm">
+        <div v-if="isRegistering" class="form-group">
+          <label for="firstName">First Name</label>
+          <input
+            id="firstName"
+            v-model="form.firstName"
+            type="text"
+            placeholder="Enter your first name"
+            autocomplete="given-name"
+            maxlength="50"
+            required
+          />
+        </div>
+
+        <div v-if="isRegistering" class="form-group">
+          <label for="lastName">Last Name</label>
+          <input
+            id="lastName"
+            v-model="form.lastName"
+            type="text"
+            placeholder="Enter your last name"
+            autocomplete="family-name"
+            maxlength="50"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input
+            id="email"
+            v-model="form.email"
+            type="email"
+            placeholder="Enter your email"
+            autocomplete="email"
+            maxlength="255"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input
+            id="password"
+            v-model="form.password"
+            type="password"
+            placeholder="Enter your password"
+            :autocomplete="
+              isRegistering ? 'new-password' : 'current-password'
+            "
+            required
+          />
+        </div>
+
+        <div v-if="isRegistering" class="form-group">
+          <label for="confirmPassword">Confirm Password</label>
+          <input
+            id="confirmPassword"
+            v-model="form.confirmPassword"
+            type="password"
+            placeholder="Confirm your password"
+            autocomplete="new-password"
+            required
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="submit-button"
+          :disabled="loading"
+        >
+          {{
+            loading
+              ? 'Please wait...'
+              : isRegistering
+                ? 'Create Account'
+                : 'Login'
+          }}
+        </button>
+      </form>
+
+      <p class="switch-mode">
+        {{
+          isRegistering
+            ? 'Already have an account?'
+            : "Don't have an account?"
+        }}
+
+        <button
+          type="button"
+          :disabled="loading"
+          @click="switchMode(!isRegistering)"
+        >
+          {{ isRegistering ? 'Login' : 'Create one' }}
+        </button>
+      </p>
+    </div>
+  </div>
 </template>
+
+<style scoped>
+.auth-page {
+  max-width: 440px;
+  margin: 40px auto;
+  padding: 0 16px;
+}
+
+.auth-heading {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.auth-heading h1 {
+  font-size: 28px;
+  color: #1f2937;
+  margin-bottom: 10px;
+}
+
+.auth-heading p {
+  color: #6b7280;
+}
+
+.auth-card {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 28px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.auth-tabs {
+  display: flex;
+  background: #f3f4f6;
+  border-radius: 8px;
+  padding: 4px;
+  margin-bottom: 24px;
+}
+
+.auth-tabs button {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #6b7280;
+  cursor: pointer;
+}
+
+.auth-tabs button.active {
+  background: white;
+  color: #2563eb;
+  font-weight: bold;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.auth-card h2 {
+  margin-bottom: 24px;
+  color: #1f2937;
+  font-size: 22px;
+}
+
+.form-group {
+  margin-bottom: 18px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  color: #374151;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.form-group input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.submit-button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 8px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.submit-button:hover {
+  background: #1d4ed8;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.switch-mode {
+  margin-top: 24px;
+  text-align: center;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.switch-mode button {
+  border: none;
+  background: transparent;
+  color: #2563eb;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.error-message,
+.success-message {
+  padding: 12px;
+  border-radius: 6px;
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+
+.error-message {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.success-message {
+  background: #dcfce7;
+  color: #166534;
+}
+</style>
