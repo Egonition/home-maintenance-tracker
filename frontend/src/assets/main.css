@@ -25,3 +25,40 @@ select,
 textarea {
   font: inherit;
 }
+
+.loading-message {
+  padding: 30px;
+  text-align: center;
+  color: #6b7280;
+}
+
+.error-message {
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  background-color: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+}
+
+.empty-message {
+  padding: 24px;
+  text-align: center;
+  color: #6b7280;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.table-container {
+  overflow-x: auto;
+}

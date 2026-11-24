@@ -1,59 +1,45 @@
+
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useTasks } from '../composables/useTasks'
+import { useMaintenanceApi } from '../composables/useMaintenanceApi.js'
+import { apiRequest } from '../services/api.js'
 
 const route = useRoute()
 const router = useRouter()
 
-const { tasks, addTask, updateTask } = useTasks()
+const {
+  tasks,
+  saving,
+  error: apiError,
+  loadData,
+  addTask,
+  updateTask
+} = useMaintenanceApi()
 
 const error = ref('')
-
 const categories = ref([])
 const categoriesLoading = ref(true)
 const categoriesError = ref('')
+const pageLoading = ref(true)
+const formReady = ref(false)
 
-async function loadCategories() {
-  categoriesLoading.value = true
-  categoriesError.value = ''
+let formVersion = 0
 
-  try {
-    const response = await fetch('/api/categories.php')
-
-    if (!response.ok) {
-      throw new Error('Failed to load categories.')
-    }
-
-    const data = await response.json()
-
-    if (!Array.isArray(data)) {
-      throw new Error('Invalid categories response.')
-    }
-
-    categories.value = data
-  } catch (err) {
-    console.error('Error loading categories:', err)
-    categoriesError.value =
-      'Unable to load categories. Please try again.'
-  } finally {
-    categoriesLoading.value = false
-  }
-}
-
-onMounted(loadCategories)
-
-const isEditing = computed(() => Boolean(route.params.id))
+const isEditing = computed(() =>
+  Boolean(route.params.id)
+)
 
 const existingTask = computed(() =>
   tasks.value.find(task =>
-    task.id === route.params.id && !task.isArchived
+    task.id === String(route.params.id) &&
+    !task.isArchived
   )
 )
 
 const form = reactive({
   name: '',
-  category: '',
+  categoryId: '',
   dueDate: '',
   description: '',
   isRecurring: false,
@@ -61,52 +47,106 @@ const form = reactive({
   recurrenceUnit: 'months'
 })
 
-function loadForm() {
+async function loadCategories() {
+  categoriesLoading.value = true
+  categoriesError.value = ''
+
+  try {
+    const data = await apiRequest('categories.php')
+
+    if (!Array.isArray(data)) {
+      throw new Error('Invalid categories response.')
+    }
+
+    categories.value = data
+
+    return true
+
+  } catch (err) {
+    categoriesError.value =
+      err.message || 'Unable to load categories.'
+
+    return false
+
+  } finally {
+    categoriesLoading.value = false
+  }
+}
+
+async function initializeForm() {
+  const currentVersion = ++formVersion
+
+  pageLoading.value = true
+  formReady.value = false
   error.value = ''
 
-  const task = existingTask.value
+  try {
+    const results = await Promise.all([
+      loadCategories(),
+      isEditing.value
+        ? loadData()
+        : Promise.resolve(true)
+    ])
 
-  if (isEditing.value && !task) {
-    error.value = 'Task not found.'
-    return
+    if (currentVersion !== formVersion) {
+      return
+    }
+
+    if (!results[0]) {
+      error.value = categoriesError.value
+      return
+    }
+
+    if (!results[1]) {
+      error.value =
+        apiError.value || 'Unable to retrieve task.'
+
+      return
+    }
+
+    const task = isEditing.value
+      ? existingTask.value
+      : null
+
+    if (isEditing.value && !task) {
+      error.value = 'Maintenance task not found.'
+      return
+    }
+
+    Object.assign(form, {
+      name: task?.name ?? '',
+      categoryId: task?.categoryId ?? '',
+      dueDate: task?.dueDate ?? '',
+      description: task?.description ?? '',
+      isRecurring: task?.isRecurring ?? false,
+      recurrenceInterval: task?.recurrenceInterval ?? 1,
+      recurrenceUnit: task?.recurrenceUnit ?? 'months'
+    })
+
+    formReady.value = true
+
+  } finally {
+    if (currentVersion === formVersion) {
+      pageLoading.value = false
+    }
   }
-
-  Object.assign(form, {
-    name: task?.name ?? '',
-    category: task?.category ?? '',
-    dueDate: task?.dueDate ?? '',
-    description: task?.description ?? '',
-    isRecurring: task?.isRecurring ?? false,
-    recurrenceInterval: task?.recurrenceInterval ?? 1,
-    recurrenceUnit: task?.recurrenceUnit ?? 'months'
-  })
 }
 
 watch(
   () => route.params.id,
-  loadForm,
+  initializeForm,
   { immediate: true }
 )
 
-function saveTask() {
+async function saveTask() {
   error.value = ''
-  
+
+  if (saving.value || !formReady.value) {
+    return
+  }
+
   if (categoriesLoading.value || categoriesError.value) {
-    error.value = 'Please wait for the categories to load.'
-    return
-  }
-
-  if (
-    !categories.value.some(
-      category => category.category_name === form.category
-    )
-  ) {
-    error.value = 'Please select a valid category.'
-    return
-  }
-
-  if (isEditing.value && !existingTask.value) {
-    error.value = 'Task not found.'
+    error.value = 'Unable to load categories.'
     return
   }
 
@@ -115,8 +155,20 @@ function saveTask() {
     return
   }
 
-  if (!form.category) {
-    error.value = 'Please select a category.'
+  if (form.name.trim().length > 150) {
+    error.value =
+      'Task name cannot exceed 150 characters.'
+
+    return
+  }
+
+  if (
+    !categories.value.some(category =>
+      Number(category.category_id) ===
+      Number(form.categoryId)
+    )
+  ) {
+    error.value = 'Please select a valid category.'
     return
   }
 
@@ -125,173 +177,255 @@ function saveTask() {
     return
   }
 
-  if (
-    form.isRecurring &&
-    (!Number.isInteger(Number(form.recurrenceInterval)) ||
-      Number(form.recurrenceInterval) < 1)
-  ) {
-    error.value = 'Please enter a valid repeat interval.'
-    return
+  if (form.isRecurring) {
+    const interval = Number(form.recurrenceInterval)
+
+    if (
+      !Number.isInteger(interval) ||
+      interval < 1 ||
+      interval > 10000
+    ) {
+      error.value =
+        'Please enter a valid repeat interval.'
+
+      return
+    }
+
+    const allowedUnits = [
+      'days',
+      'weeks',
+      'months',
+      'years'
+    ]
+
+    if (!allowedUnits.includes(form.recurrenceUnit)) {
+      error.value = 'Please select a valid repeat unit.'
+      return
+    }
   }
 
   const taskData = {
     name: form.name.trim(),
-    category: form.category,
+    categoryId: Number(form.categoryId),
     dueDate: form.dueDate,
     description: form.description.trim(),
     isRecurring: form.isRecurring,
+
     recurrenceInterval: form.isRecurring
       ? Number(form.recurrenceInterval)
       : null,
+
     recurrenceUnit: form.isRecurring
       ? form.recurrenceUnit
       : null
   }
 
-  if (isEditing.value) {
-    const success = updateTask(route.params.id, taskData)
+  let success
 
-    if (!success) {
-      error.value = 'Unable to update this task.'
+  if (isEditing.value) {
+    if (!existingTask.value) {
+      error.value = 'Maintenance task not found.'
       return
     }
+
+    success = await updateTask(
+      route.params.id,
+      taskData
+    )
+
   } else {
-    addTask(taskData)
+    success = await addTask(taskData)
   }
 
-  router.push('/dashboard')
+  if (!success) {
+    error.value =
+      apiError.value || 'Unable to save maintenance task.'
+
+    return
+  }
+
+  await router.push('/dashboard')
 }
 </script>
 
 <template>
-  <div class="task-page">
-    <div class="page-header">  
+  <section class="task-page">
+    <div class="page-header">
       <h1>
         {{ isEditing ? 'Edit Maintenance Task' : 'Add Maintenance Task' }}
       </h1>
+
       <p>
-        {{
-          isEditing
-            ? 'Update the details of your maintenance task.'
-            : 'Create a new task to keep track of your home maintenance.'
-        }}
+        Enter the information for your maintenance task.
       </p>
     </div>
 
-    <div v-if="error" class="error-message" role="alert">
-        {{ error }}
+    <div v-if="error" class="error-message">
+      {{ error }}
+    </div>
+
+    <div v-if="pageLoading" class="loading-message">
+      Loading maintenance information...
     </div>
 
     <form
-      v-if="!isEditing || existingTask"
+      v-else-if="formReady"
       class="task-form"
       @submit.prevent="saveTask"
     >
       <div class="form-group">
-        <label for="task-name">Task Name *</label>
+        <label for="taskName">Task Name</label>
+
         <input
-          id="task-name"
+          id="taskName"
           v-model="form.name"
           type="text"
-          placeholder="Example: Replace HVAC Filter"
           maxlength="150"
+          placeholder="Enter maintenance task name"
+          :disabled="saving"
           required
         />
       </div>
 
       <div class="form-group">
-        <label for="category">Category *</label>
+        <label for="category">Category</label>
+
         <select
           id="category"
-          v-model="form.category"
-          :disabled="categoriesLoading || !!categoriesError"
+          v-model="form.categoryId"
+          :disabled="saving || categoriesLoading"
           required
         >
-          <option value="">
-            {{
-              categoriesLoading
-                ? 'Loading categories...'
-                : 'Select a category'
-            }}
+          <option disabled value="">
+            Select a category
           </option>
 
           <option
             v-for="category in categories"
             :key="category.category_id"
-            :value="category.category_name"
+            :value="Number(category.category_id)"
           >
             {{ category.category_name }}
           </option>
         </select>
-
-        <p v-if="categoriesError" class="error-message">
-          {{ categoriesError }}
-        </p>
       </div>
 
       <div class="form-group">
-        <label for="due-date">Due Date *</label>
+        <label for="dueDate">Due Date</label>
+
         <input
-          id="due-date"
+          id="dueDate"
           v-model="form.dueDate"
           type="date"
+          :disabled="saving"
           required
         />
       </div>
 
       <div class="form-group">
         <label for="description">Description</label>
+
         <textarea
           id="description"
           v-model="form.description"
           rows="4"
-          placeholder="Add any additional details..."
+          placeholder="Enter additional information"
+          :disabled="saving"
         ></textarea>
       </div>
 
-      <div class="recurring-section">
-        <label class="checkbox-label">
+      <div class="checkbox-group">
+        <label>
           <input
             v-model="form.isRecurring"
             type="checkbox"
+            :disabled="saving"
           />
-          This is a recurring maintenance task
+
+          Recurring Maintenance Task
         </label>
+      </div>
 
-        <div v-if="form.isRecurring" class="recurring-options">
-          <label for="interval">Repeat Every</label>
+      <div
+        v-if="form.isRecurring"
+        class="recurrence-fields"
+      >
+        <div class="form-group">
+          <label for="recurrenceInterval">
+            Repeat Every
+          </label>
 
-          <div class="recurring-inputs">
-            <input
-              id="interval"
-              v-model.number="form.recurrenceInterval"
-              type="number"
-              min="1"
-              step="1"
-              required
-            />
+          <input
+            id="recurrenceInterval"
+            v-model.number="form.recurrenceInterval"
+            type="number"
+            min="1"
+            max="10000"
+            step="1"
+            :disabled="saving"
+            required
+          />
+        </div>
 
-            <select v-model="form.recurrenceUnit">
-              <option value="days">Days</option>
-              <option value="weeks">Weeks</option>
-              <option value="months">Months</option>
-              <option value="years">Years</option>
-            </select>
-          </div>
+        <div class="form-group">
+          <label for="recurrenceUnit">
+            Repeat Unit
+          </label>
+
+          <select
+            id="recurrenceUnit"
+            v-model="form.recurrenceUnit"
+            :disabled="saving"
+          >
+            <option value="days">Days</option>
+            <option value="weeks">Weeks</option>
+            <option value="months">Months</option>
+            <option value="years">Years</option>
+          </select>
         </div>
       </div>
 
       <div class="form-actions">
-        <RouterLink to="/dashboard" class="cancel-button">
+        <RouterLink
+          to="/dashboard"
+          class="secondary-button"
+        >
           Cancel
         </RouterLink>
 
-        <button type="submit" class="save-button">
-          {{ isEditing ? 'Save Changes' : 'Save Task' }}
+        <button
+          type="submit"
+          class="primary-button"
+          :disabled="saving"
+        >
+          {{
+            saving
+              ? 'Saving...'
+              : isEditing
+                ? 'Save Changes'
+                : 'Add Task'
+          }}
         </button>
       </div>
     </form>
-  </div>
+
+    <div v-else>
+      <button
+        type="button"
+        class="primary-button"
+        @click="initializeForm"
+      >
+        Retry
+      </button>
+
+      <RouterLink
+        to="/dashboard"
+        class="secondary-button"
+      >
+        Return to Dashboard
+      </RouterLink>
+    </div>
+  </section>
 </template>
 
 <style scoped>

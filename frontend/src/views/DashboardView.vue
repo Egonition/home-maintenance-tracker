@@ -1,14 +1,19 @@
 <script setup>
-import { computed, reactive, ref } from 'vue'
-import { RouterLink } from 'vue-router'
-import { useTasks } from '../composables/useTasks'
+import { computed, onMounted, reactive, ref } from 'vue'
+import { useMaintenanceApi } from '../composables/useMaintenanceApi.js'
 
-const { tasks, history, completeTask, archiveTask } = useTasks()
+const {
+  history,
+  activeTasks,
+  loading,
+  saving,
+  error,
+  loadData,
+  completeTask,
+  archiveTask
+} = useMaintenanceApi()
 
-const selectedTask = ref(null)
-const completionError = ref('')
-
-function getLocalDate() {
+function getToday() {
   const date = new Date()
 
   return [
@@ -18,182 +23,258 @@ function getLocalDate() {
   ].join('-')
 }
 
-const completionForm = reactive({
-  completedDate: getLocalDate(),
-  cost: '',
-  notes: ''
-})
-
-function openCompletion(task) {
-  selectedTask.value = task
-  completionError.value = ''
-  completionForm.completedDate = getLocalDate()
-  completionForm.cost = ''
-  completionForm.notes = ''
-}
-
-function closeCompletion() {
-  selectedTask.value = null
-}
-
-function saveCompletion() {
-  completionError.value = ''
-
-  if (!completionForm.completedDate) {
-    completionError.value = 'Please enter a completion date.'
-    return
-  }
-
-  if (
-    completionForm.cost !== '' &&
-    (!Number.isFinite(Number(completionForm.cost)) ||
-      Number(completionForm.cost) < 0)
-  ) {
-    completionError.value = 'Please enter a valid cost.'
-    return
-  }
-
-  const success = completeTask(selectedTask.value.id, {
-    completedDate: completionForm.completedDate,
-    cost: completionForm.cost,
-    notes: completionForm.notes
-  })
-
-  if (success) {
-    closeCompletion()
-  } else {
-    completionError.value = 'Unable to complete this task.'
-  }
-}
-
-function confirmArchive(task) {
-  const confirmed = window.confirm(
-    `Are you sure you want to archive "${task.name}"?`
-  )
-
-  if (confirmed) {
-    archiveTask(task.id)
-  }
-}
-
-// Get today's local date in YYYY-MM-DD format.
-const today = new Date()
-const todayString = [
-  today.getFullYear(),
-  String(today.getMonth() + 1).padStart(2, '0'),
-  String(today.getDate()).padStart(2, '0')
-].join('-')
+const today = getToday()
 
 const upcomingCount = computed(() =>
-  tasks.value.filter(task =>
-    task.status === 'pending' &&
-    task.dueDate >= todayString
+  activeTasks.value.filter(task =>
+    task.dueDate >= today
   ).length
 )
 
 const overdueCount = computed(() =>
-  tasks.value.filter(task =>
-    task.status === 'pending' &&
-    task.dueDate < todayString
+  activeTasks.value.filter(task =>
+    task.dueDate < today
   ).length
 )
 
-const completedCount = computed(() => history.value.length)
-
-const activeTasks = computed(() =>
-  tasks.value
-    .filter(task =>
-      !task.isArchived && task.status === 'pending'
-    )
-    .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+const completedCount = computed(() =>
+  history.value.length
 )
 
+const sortedTasks = computed(() =>
+  [...activeTasks.value].sort((a, b) =>
+    a.dueDate.localeCompare(b.dueDate)
+  )
+)
+
+const selectedTask = ref(null)
+const showCompletionModal = ref(false)
+const completionError = ref('')
+
+const completionForm = reactive({
+  completedDate: today,
+  cost: '',
+  notes: ''
+})
+
+onMounted(loadData)
+
 function getTaskStatus(task) {
-  if (task.status === 'completed') return 'Completed'
-  if (task.dueDate < todayString) return 'Overdue'
+  if (task.dueDate < today) {
+    return 'Overdue'
+  }
+
+  if (task.dueDate === today) {
+    return 'Due Today'
+  }
+
   return 'Upcoming'
 }
 
-function formatDate(date) {
-  return new Date(`${date}T00:00:00`).toLocaleDateString(
-    'en-US',
+function openCompletionModal(task) {
+  selectedTask.value = task
+
+  completionForm.completedDate = getToday()
+  completionForm.cost = ''
+  completionForm.notes = ''
+
+  completionError.value = ''
+  showCompletionModal.value = true
+}
+
+function closeCompletionModal() {
+  if (saving.value) {
+    return
+  }
+
+  showCompletionModal.value = false
+  selectedTask.value = null
+  completionError.value = ''
+}
+
+async function handleCompleteTask() {
+  completionError.value = ''
+
+  if (!selectedTask.value || saving.value) {
+    return
+  }
+
+  if (!completionForm.completedDate) {
+    completionError.value =
+      'Please select a completion date.'
+
+    return
+  }
+
+  if (completionForm.completedDate > getToday()) {
+    completionError.value =
+      'Completion date cannot be in the future.'
+
+    return
+  }
+
+  const cost = completionForm.cost
+
+  if (
+    cost !== '' &&
+    (
+      !Number.isFinite(Number(cost)) ||
+      Number(cost) < 0
+    )
+  ) {
+    completionError.value =
+      'Please enter a valid maintenance cost.'
+
+    return
+  }
+
+  const success = await completeTask(
+    selectedTask.value.id,
     {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric'
+      completedDate: completionForm.completedDate,
+      cost: cost === '' ? 0 : cost,
+      notes: completionForm.notes.trim()
     }
   )
+
+  if (!success) {
+    completionError.value =
+      error.value || 'Unable to complete task.'
+
+    return
+  }
+
+  closeCompletionModal()
+}
+
+async function handleArchiveTask(task) {
+  if (saving.value) {
+    return
+  }
+
+  const confirmed = window.confirm(
+    `Are you sure you want to archive "${task.name}"?`
+  )
+
+  if (!confirmed) {
+    return
+  }
+
+  await archiveTask(task.id)
 }
 </script>
 
 <template>
-  <div class="dashboard">
+  <section class="dashboard">
     <div class="dashboard-header">
       <div>
-        <h1>Dashboard</h1>
-        <p>Keep track of your home maintenance tasks.</p>
+        <h1>Maintenance Dashboard</h1>
+
+        <p>
+          Manage and track your home maintenance tasks.
+        </p>
       </div>
 
-      <RouterLink to="/tasks/new" class="add-button">
+      <RouterLink
+        to="/tasks/new"
+        class="add-button"
+      >
         + Add Task
       </RouterLink>
     </div>
 
-    <div class="stats-grid">
-      <div class="stat-card">
-        <h3>Upcoming Tasks</h3>
-        <span class="stat-number upcoming">
-          {{ upcomingCount }}
-        </span>
-      </div>
+    <div v-if="error" class="error-message">
+      {{ error }}
 
-      <div class="stat-card">
-        <h3>Overdue Tasks</h3>
-        <span class="stat-number overdue">
-          {{ overdueCount }}
-        </span>
-      </div>
-
-      <div class="stat-card">
-        <h3>Completed Tasks</h3>
-        <span class="stat-number completed">
-          {{ completedCount }}
-        </span>
-      </div>
+      <button
+        type="button"
+        :disabled="loading || saving"
+        @click="loadData"
+      >
+        Retry
+      </button>
     </div>
 
-    <section class="tasks-section">
-      <div class="section-header">
-        <h2>Maintenance Tasks</h2>
+    <div v-if="loading" class="loading-message">
+      Loading maintenance tasks...
+    </div>
+
+    <template v-else>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <h3>Upcoming Tasks</h3>
+          <p class="stat-number upcoming">{{ upcomingCount }}</p>
+        </div>
+
+        <div class="stat-card">
+          <h3>Overdue Tasks</h3>
+          <p class="stat-number overdue">{{ overdueCount }}</p>
+        </div>
+
+        <div class="stat-card">
+          <h3>Completed Maintenance</h3>
+          <p class="stat-number completed">{{ completedCount }}</p>
+        </div>
       </div>
 
-      <div class="table-container">
-        <table>
-          <thead>
-            <tr>
-              <th>Task</th>
-              <th>Category</th>
-              <th>Due Date</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
+      <div class="tasks-section">
+        <div class="section-header">
+          <h2>Maintenance Tasks</h2>
+        </div>
 
-          <tbody>
-            <tr v-for="task in activeTasks" :key="task.id">
-              <td>{{ task.name }}</td>
-              <td>{{ task.category }}</td>
-              <td>{{ formatDate(task.dueDate) }}</td>
-              <td>
-                <span
-                  class="status"
-                  :class="getTaskStatus(task).toLowerCase()"
-                >
-                  {{ getTaskStatus(task) }}
-                </span>
-              </td>                     
-              <td>
-                <div class="task-actions">
+        <p
+          v-if="!sortedTasks.length && !error"
+          class="empty-message"
+        >
+          No maintenance tasks found.
+        </p>
+
+        <div
+          v-if="sortedTasks.length"
+          class="table-container"
+        >
+          <table class="task-table">
+            <thead>
+              <tr>
+                <th>Task</th>
+                <th>Category</th>
+                <th>Due Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr
+                v-for="task in sortedTasks"
+                :key="task.id"
+              >
+                <td>
+                  {{ task.name }}
+
+                  <small v-if="task.isRecurring">
+                    (Recurring)
+                  </small>
+                </td>
+
+                <td>{{ task.category }}</td>
+
+                <td>{{ task.dueDate }}</td>
+
+                <td>
+                  <span
+                    class="status"
+                    :class="{
+                      overdue: getTaskStatus(task) === 'Overdue',
+                      upcoming: getTaskStatus(task) === 'Upcoming',
+                      'due-today': getTaskStatus(task) === 'Due Today'
+                    }"
+                  >
+                    {{ getTaskStatus(task) }}
+                  </span>
+                </td>
+
+                <td class="task-actions">
                   <RouterLink
                     :to="`/tasks/${task.id}/edit`"
                     class="edit-button"
@@ -202,37 +283,31 @@ function formatDate(date) {
                   </RouterLink>
 
                   <button
-                    type="button"
                     class="complete-button"
-                    @click="openCompletion(task)"
+                    :disabled="saving"
+                    @click="openCompletionModal(task)"
                   >
                     Complete
                   </button>
 
                   <button
-                    type="button"
                     class="archive-button"
-                    @click="confirmArchive(task)"
+                    :disabled="saving"
+                    @click="handleArchiveTask(task)"
                   >
                     Archive
                   </button>
-                </div>
-              </td>
-            </tr>
-
-            <tr v-if="activeTasks.length === 0">
-              <td colspan="5" class="empty-message">
-                No active maintenance tasks found.
-              </td>
-            </tr>
-          </tbody>
-        </table>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
-    </section>
+    </template>
+
     <div
-      v-if="selectedTask"
+      v-if="showCompletionModal"
       class="modal-overlay"
-      @click.self="closeCompletion"
     >
       <div
         class="completion-modal"
@@ -244,62 +319,79 @@ function formatDate(date) {
           Complete Maintenance Task
         </h2>
 
-        <p>{{ selectedTask.name }}</p>
+        <p>{{ selectedTask?.name }}</p>
 
-        <form @submit.prevent="saveCompletion">
+        <div
+          v-if="completionError"
+          class="completion-error"
+        >
+          {{ completionError }}
+        </div>
+
+        <form @submit.prevent="handleCompleteTask">
           <div class="modal-field">
-            <label for="completed-date">Completion Date</label>
+            <label for="completedDate">
+              Completion Date
+            </label>
+
             <input
-              id="completed-date"
+              id="completedDate"
               v-model="completionForm.completedDate"
               type="date"
+              :max="getToday()"
+              :disabled="saving"
               required
             />
           </div>
 
           <div class="modal-field">
-            <label for="completion-cost">Cost ($)</label>
+            <label for="cost">Maintenance Cost ($)</label>
+
             <input
-              id="completion-cost"
+              id="cost"
               v-model="completionForm.cost"
               type="number"
               min="0"
+              max="99999999.99"
               step="0.01"
               placeholder="0.00"
+              :disabled="saving"
             />
           </div>
 
           <div class="modal-field">
-            <label for="completion-notes">Notes</label>
+            <label for="notes">Notes</label>
+
             <textarea
-              id="completion-notes"
+              id="notes"
               v-model="completionForm.notes"
-              rows="3"
-              placeholder="Add any notes about the work..."
+              rows="4"
+              :disabled="saving"
             ></textarea>
           </div>
-
-          <p v-if="completionError" class="completion-error" role="alert">
-            {{ completionError }}
-          </p>
 
           <div class="modal-actions">
             <button
               type="button"
               class="cancel-button"
-              @click="closeCompletion"
+              :disabled="saving"
+              @click="closeCompletionModal"
             >
               Cancel
             </button>
 
-            <button type="submit" class="save-completion-button">
-              Save Completion
+            <button
+              type="submit"
+              class="save-completion-button"
+              :disabled="saving"
+            >
+              {{ saving ? 'Saving...' : 'Complete Task' }}
             </button>
           </div>
         </form>
       </div>
     </div>
-  </div>
+  </section>
 </template>
 
 <style scoped>
@@ -571,6 +663,23 @@ td {
 .archive-button:hover {
   background: #e5e7eb;
 }
+.stat-number {
+  margin: 0;
+}
 
+.status.due-today {
+  background: #fef3c7;
+  color: #92400e;
+}
 
+.modal-field input,
+.modal-field textarea,
+.completion-modal {
+  box-sizing: border-box;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
 </style>
