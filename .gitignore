@@ -1,0 +1,31 @@
+# Node.js dependencies
+node_modules/
+
+# Build files
+dist/
+dist-ssr/
+coverage/
+
+# Logs
+*.log
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# PHP dependencies
+vendor/
+
+# Database backups
+*.sql.bak
+*.sql.gz
+*.dump
+
+# Editor files
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db

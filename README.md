@@ -35,45 +35,65 @@ Users can create maintenance tasks, assign categories and due dates, track expen
 - Node.js and npm
 - Git and GitHub
 
+
 ## Installation and Setup
 
 ### Prerequisites
 
 - Node.js and npm
-- XAMPP with Apache and MySQL
+- XAMPP (MySQL and PHP)
 - Git
 
 ### 1. Clone the Repository
 
 ```bash
 git clone YOUR_REPOSITORY_URL
+cd home-maintenance-tracker
 ```
 
-### 2. Install Dependencies
+### 2. Set Up the Database
 
-Navigate to the frontend project directory and run:
+1. Open XAMPP and start MySQL.
+2. Open phpMyAdmin at http://localhost/phpmyadmin.
+3. Select the Import tab and import `database/schema.sql`.
+4. The SQL file automatically creates the `home_maintenance_tracker` database and its required tables.
+5. The application uses the following default local database settings:
+   - Host: `127.0.0.1`
+   - Database: `home_maintenance_tracker`
+   - Username: `root`
+   - Password: (empty)
+6. If your MySQL credentials are different, update the database configuration in `backend/config`.
 
-```bash
+### 3. Start the PHP Backend
+
+Open a terminal in the project root and run:
+
+```powershell
+cd backend
+& "C:\xampp\php\php.exe" -S 127.0.0.1:8000
+```
+
+The PHP backend will run at http://127.0.0.1:8000.
+
+### 4. Start the Vue Frontend
+
+Open a second terminal in the project root and run:
+
+```powershell
+cd frontend
 npm install
-```
-
-### 3. Set Up the Database
-
-1. Start Apache and MySQL through XAMPP.
-2. Open phpMyAdmin.
-3. Create a database named `home_maintenance_tracker`.
-4. Import the project's SQL schema if provided.
-5. Configure the PHP database connection for your local environment.
-
-### 4. Start the Application
-
-Start the Vue development server:
-
-```bash
 npm run dev
 ```
 
-Make sure Apache and MySQL are running so the application can communicate with the PHP backend.
+The Vue frontend will run at http://localhost:5173.
+
+### 5. Access the Application
+
+Open http://localhost:5173 in your browser.
+
+Make sure MySQL, the PHP backend, and the Vue development server are running.
+
+The frontend communicates with the PHP backend through the Vite proxy configuration.
 
 ## Future Improvements
 
