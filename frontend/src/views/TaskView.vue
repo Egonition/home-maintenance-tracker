@@ -334,8 +334,8 @@ async function saveTask() {
         ></textarea>
       </div>
 
-      <div class="checkbox-group">
-        <label>
+      <div class="recurring-section">
+        <label class="checkbox-label">
           <input
             v-model="form.isRecurring"
             type="checkbox"
@@ -344,58 +344,60 @@ async function saveTask() {
 
           Recurring Maintenance Task
         </label>
-      </div>
 
-      <div
-        v-if="form.isRecurring"
-        class="recurrence-fields"
-      >
-        <div class="form-group">
-          <label for="recurrenceInterval">
-            Repeat Every
-          </label>
+        <div
+          v-if="form.isRecurring"
+          class="recurring-options"
+        >
+          <div class="recurring-inputs">
+          <div class="form-group">
+            <label for="recurrenceInterval">
+              Repeat Every
+            </label>
 
-          <input
-            id="recurrenceInterval"
-            v-model.number="form.recurrenceInterval"
-            type="number"
-            min="1"
-            max="10000"
-            step="1"
-            :disabled="saving"
-            required
-          />
-        </div>
+            <input
+              id="recurrenceInterval"
+              v-model.number="form.recurrenceInterval"
+              type="number"
+              min="1"
+              max="10000"
+              step="1"
+              :disabled="saving"
+              required
+            />
+          </div>
 
-        <div class="form-group">
-          <label for="recurrenceUnit">
-            Repeat Unit
-          </label>
+          <div class="form-group">
+            <label for="recurrenceUnit">
+              Repeat Unit
+            </label>
 
-          <select
-            id="recurrenceUnit"
-            v-model="form.recurrenceUnit"
-            :disabled="saving"
-          >
-            <option value="days">Days</option>
-            <option value="weeks">Weeks</option>
-            <option value="months">Months</option>
-            <option value="years">Years</option>
-          </select>
+            <select
+              id="recurrenceUnit"
+              v-model="form.recurrenceUnit"
+              :disabled="saving"
+            >
+              <option value="days">Days</option>
+              <option value="weeks">Weeks</option>
+              <option value="months">Months</option>
+              <option value="years">Years</option>
+            </select>
+          </div>
+          </div>
         </div>
       </div>
 
       <div class="form-actions">
         <RouterLink
           to="/dashboard"
-          class="secondary-button"
+          class="cancel-button"
         >
           Cancel
         </RouterLink>
 
         <button
           type="submit"
-          class="primary-button"
+          class="save-button"
           :disabled="saving"
         >
           {{
@@ -412,7 +414,7 @@ async function saveTask() {
     <div v-else>
       <button
         type="button"
-        class="primary-button"
+        class="save-button"
         @click="initializeForm"
       >
         Retry
@@ -420,7 +422,7 @@ async function saveTask() {
 
       <RouterLink
         to="/dashboard"
-        class="secondary-button"
+        class="cancel-button"
       >
         Return to Dashboard
       </RouterLink>
@@ -496,8 +498,21 @@ async function saveTask() {
 
 .recurring-inputs {
   display: grid;
-  grid-template-columns: 100px 1fr;
+  grid-template-columns: 130px 1fr;
   gap: 12px;
+  align-items: start;
+}
+
+.recurring-inputs label {
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.recurring-inputs input,
+.recurring-inputs select {
+  font-size: 14px;
+  height: 44px;
+  box-sizing: border-box;
 }
 
 .form-actions {

@@ -1,8 +1,10 @@
 <script setup>
-import { computed, ref } from 'vue'
-import { useTasks } from '../composables/useTasks'
+import { computed, onMounted, ref } from 'vue'
+import { useMaintenanceApi } from '../composables/useMaintenanceApi.js'
 
-const { history } = useTasks()
+const { history, loading, error, loadData } = useMaintenanceApi()
+
+onMounted(loadData)
 
 const search = ref('')
 
@@ -67,22 +69,37 @@ function formatCost(cost) {
           </thead>
 
           <tbody>
-            <tr
-              v-for="record in filteredHistory"
-              :key="record.id"
-            >
-              <td>{{ record.taskName }}</td>
-              <td>{{ record.category }}</td>
-              <td>{{ formatDate(record.completedDate) }}</td>
-              <td>{{ formatCost(record.cost) }}</td>
-              <td>{{ record.notes || '—' }}</td>
-            </tr>
-
-            <tr v-if="filteredHistory.length === 0">
-              <td colspan="5" class="empty-message">
-                No maintenance history found.
+            <tr v-if="error">
+              <td colspan="5" class="empty-message" role="alert">
+                {{ error }}
+                <button type="button" class="retry-button" :disabled="loading" @click="loadData">
+                  Retry
+                </button>
               </td>
             </tr>
+            <tr v-if="loading">
+              <td colspan="5" class="empty-message" role="status">
+                Loading maintenance history...
+              </td>
+            </tr>
+            <template v-else>
+              <tr
+                v-for="record in filteredHistory"
+                :key="record.id"
+              >
+                <td>{{ record.taskName }}</td>
+                <td>{{ record.category }}</td>
+                <td>{{ formatDate(record.completedDate) }}</td>
+                <td>{{ formatCost(record.cost) }}</td>
+                <td>{{ record.notes || '—' }}</td>
+              </tr>
+
+              <tr v-if="!error && filteredHistory.length === 0">
+                <td colspan="5" class="empty-message">
+                  No maintenance history found.
+                </td>
+              </tr>
+            </template>
           </tbody>
         </table>
       </div>
@@ -145,5 +162,19 @@ th {
   text-align: center;
   padding: 30px;
   color: #6b7280;
+}
+.retry-button {
+  margin-left: 10px;
+  padding: 6px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: white;
+  color: #2563eb;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 </style>

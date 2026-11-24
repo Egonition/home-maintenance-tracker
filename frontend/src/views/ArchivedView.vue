@@ -1,12 +1,15 @@
 <script setup>
-import { computed } from 'vue'
-import { useTasks } from '../composables/useTasks'
+import { onMounted } from 'vue'
+import { useMaintenanceApi } from '../composables/useMaintenanceApi.js'
 
-const { tasks, restoreTask } = useTasks()
+const { archivedTasks, loading, saving, error, loadData, restoreTask } = useMaintenanceApi()
 
-const archivedTasks = computed(() =>
-  tasks.value.filter(task => task.isArchived)
-)
+onMounted(loadData)
+
+async function handleRestore(taskId) {
+  if (saving.value || loading.value) return
+  await restoreTask(taskId)
+}
 
 function formatDate(date) {
   return new Date(`${date}T00:00:00`).toLocaleDateString(
@@ -38,28 +41,44 @@ function formatDate(date) {
           </thead>
 
           <tbody>
-            <tr
-              v-for="task in archivedTasks"
-              :key="task.id"
-            >
-              <td>{{ task.name }}</td>
-              <td>{{ task.category }}</td>
-              <td>{{ formatDate(task.dueDate) }}</td>
-              <td>
-                <button
-                  class="restore-button"
-                  @click="restoreTask(task.id)"
-                >
-                  Restore
+            <tr v-if="error">
+              <td colspan="4" class="empty-message" role="alert">
+                {{ error }}
+                <button type="button" class="retry-button" :disabled="loading || saving" @click="loadData">
+                  Retry
                 </button>
               </td>
             </tr>
-
-            <tr v-if="archivedTasks.length === 0">
-              <td colspan="4" class="empty-message">
-                No archived tasks found.
+            <tr v-if="loading">
+              <td colspan="4" class="empty-message" role="status">
+                Loading archived tasks...
               </td>
             </tr>
+            <template v-else>
+              <tr
+                v-for="task in archivedTasks"
+                :key="task.id"
+              >
+                <td>{{ task.name }}</td>
+                <td>{{ task.category }}</td>
+                <td>{{ formatDate(task.dueDate) }}</td>
+                <td>
+                  <button
+                    class="restore-button"
+                    :disabled="saving || loading"
+                    @click="handleRestore(task.id)"
+                  >
+                    {{ saving ? 'Please wait...' : 'Restore' }}
+                  </button>
+                </td>
+              </tr>
+
+              <tr v-if="!error && archivedTasks.length === 0">
+                <td colspan="4" class="empty-message">
+                  No archived tasks found.
+                </td>
+              </tr>
+            </template>
           </tbody>
         </table>
       </div>
@@ -118,5 +137,19 @@ th {
 .empty-message {
   text-align: center;
   color: #6b7280;
+}
+.retry-button {
+  margin-left: 10px;
+  padding: 6px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: white;
+  color: #2563eb;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 </style>
