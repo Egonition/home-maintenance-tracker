@@ -105,7 +105,7 @@ function validateTaskData($data, PDO $pdo): array
             [
                 'options' => [
                     'min_range' => 1,
-                    'max_range' => 2147483647
+                    'max_range' => 10000
                 ]
             ]
         );
