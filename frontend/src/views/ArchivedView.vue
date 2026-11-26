@@ -93,7 +93,7 @@ function formatDate(date) {
 
 .archive-card {
   background: white;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border);
   border-radius: 10px;
   margin-top: 28px;
   overflow: hidden;
@@ -112,39 +112,39 @@ table {
 th,
 td {
   padding: 16px 20px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--border);
   font-size: 14px;
 }
 
 th {
-  background: #f9fafb;
-  color: #6b7280;
+  background: var(--surface-muted);
+  color: var(--muted);
 }
 
 .restore-button {
-  background: #2563eb;
+  background: var(--primary);
   color: white;
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 8px 14px;
   cursor: pointer;
 }
 
 .restore-button:hover {
-  background: #1d4ed8;
+  background: var(--primary-hover);
 }
 
 .empty-message {
   text-align: center;
-  color: #6b7280;
+  color: var(--muted);
 }
 .retry-button {
   margin-left: 10px;
   padding: 6px 12px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
   background: white;
-  color: #2563eb;
+  color: var(--primary);
   cursor: pointer;
 }
 
@@ -152,4 +152,6 @@ button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+.archive-card { border-radius: var(--radius); box-shadow: var(--shadow); }
 </style>

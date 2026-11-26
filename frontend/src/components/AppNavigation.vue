@@ -82,7 +82,7 @@ async function handleLogout() {
 
 <style scoped>
 .navigation {
-  background: #2563eb;
+  background: var(--primary);
   color: white;
 }
 
@@ -140,7 +140,7 @@ async function handleLogout() {
   color: white;
   border: 1px solid rgba(255, 255, 255, 0.4);
   padding: 8px 12px;
-  border-radius: 6px;
+  border-radius: 8px;
   cursor: pointer;
 }
 
@@ -168,4 +168,6 @@ async function handleLogout() {
     border-left: none;
   }
 }
+
+.navigation { background: #1e293b; border-bottom: 1px solid #334155; } .brand { font-weight: 700; letter-spacing: -.025em; } .nav-links { gap: 8px; } .nav-links a { color: #e2e8f0; padding: 9px 11px; border-radius: 7px; } .nav-links a:hover { background: #334155; } .nav-links a.router-link-active { background: #334155; color: #bfdbfe; text-decoration: none; } .user-name { color: #e2e8f0; }
 </style>

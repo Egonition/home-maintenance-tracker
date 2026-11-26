@@ -232,17 +232,17 @@ async function submitForm() {
 
 .auth-heading h1 {
   font-size: 28px;
-  color: #1f2937;
+  color: var(--text);
   margin-bottom: 10px;
 }
 
 .auth-heading p {
-  color: #6b7280;
+  color: var(--muted);
 }
 
 .auth-card {
   background: white;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border);
   border-radius: 12px;
   padding: 28px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
@@ -250,7 +250,7 @@ async function submitForm() {
 
 .auth-tabs {
   display: flex;
-  background: #f3f4f6;
+  background: var(--surface-muted);
   border-radius: 8px;
   padding: 4px;
   margin-bottom: 24px;
@@ -260,22 +260,22 @@ async function submitForm() {
   flex: 1;
   padding: 10px;
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   background: transparent;
-  color: #6b7280;
+  color: var(--muted);
   cursor: pointer;
 }
 
 .auth-tabs button.active {
   background: white;
-  color: #2563eb;
+  color: var(--primary);
   font-weight: bold;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 .auth-card h2 {
   margin-bottom: 24px;
-  color: #1f2937;
+  color: var(--text);
   font-size: 22px;
 }
 
@@ -286,7 +286,7 @@ async function submitForm() {
 .form-group label {
   display: block;
   margin-bottom: 8px;
-  color: #374151;
+  color: var(--secondary-text);
   font-size: 14px;
   font-weight: bold;
 }
@@ -295,14 +295,14 @@ async function submitForm() {
   width: 100%;
   box-sizing: border-box;
   padding: 12px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
   font-size: 14px;
 }
 
 .form-group input:focus {
   outline: none;
-  border-color: #2563eb;
+  border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
@@ -310,17 +310,17 @@ async function submitForm() {
   width: 100%;
   padding: 12px;
   margin-top: 8px;
-  background: #2563eb;
+  background: var(--primary);
   color: white;
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   font-size: 15px;
   font-weight: bold;
   cursor: pointer;
 }
 
 .submit-button:hover {
-  background: #1d4ed8;
+  background: var(--primary-hover);
 }
 
 button:disabled {
@@ -332,13 +332,13 @@ button:disabled {
   margin-top: 24px;
   text-align: center;
   font-size: 14px;
-  color: #6b7280;
+  color: var(--muted);
 }
 
 .switch-mode button {
   border: none;
   background: transparent;
-  color: #2563eb;
+  color: var(--primary);
   font-weight: bold;
   cursor: pointer;
 }
@@ -346,7 +346,7 @@ button:disabled {
 .error-message,
 .success-message {
   padding: 12px;
-  border-radius: 6px;
+  border-radius: 8px;
   margin-bottom: 18px;
   font-size: 14px;
 }
@@ -360,4 +360,6 @@ button:disabled {
   background: #dcfce7;
   color: #166534;
 }
+
+.auth-page { max-width: 480px; } .auth-card { border-radius: var(--radius); box-shadow: var(--shadow); padding: 32px; } .auth-card h2 { margin-top: 0; } .auth-tabs button.active { color: var(--primary); } .auth-heading h1 { letter-spacing: -.035em; } @media (max-width: 480px) { .auth-page { padding: 0; margin: 16px auto; } .auth-card { padding: 20px; } }
 </style>

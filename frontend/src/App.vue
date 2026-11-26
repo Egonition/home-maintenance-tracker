@@ -51,23 +51,25 @@ watch([isAuthenticated, authLoading, authError, () => route.fullPath], () => {
 .loading-message {
   text-align: center;
   font-size: 16px;
-  color: #6b7280;
+  color: var(--muted);
 }
 .session-notice {
   text-align: center;
   padding: 16px;
   margin-bottom: 16px;
-  background: #f3f4f6;
-  color: #374151;
+  background: var(--surface-muted);
+  color: var(--secondary-text);
   border-radius: 8px;
 }
 .session-notice button {
   margin-top: 12px;
   padding: 8px 16px;
   border: 0;
-  border-radius: 6px;
-  background: #2563eb;
+  border-radius: 8px;
+  background: var(--primary);
   color: white;
   cursor: pointer;
 }
+
+.session-notice { border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow); } .session-notice p { margin: 0; }
 </style>

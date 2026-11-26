@@ -412,16 +412,16 @@ async function handleArchiveTask(task) {
 }
 
 .add-button {
-  background: #2563eb;
+  background: var(--primary);
   color: white;
   padding: 12px 20px;
-  border-radius: 6px;
+  border-radius: 8px;
   text-decoration: none;
   font-weight: 600;
 }
 
 .add-button:hover {
-  background: #1d4ed8;
+  background: var(--primary-hover);
 }
 
 .stats-grid {
@@ -434,13 +434,13 @@ async function handleArchiveTask(task) {
 .stat-card {
   background: white;
   padding: 24px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border);
   border-radius: 10px;
 }
 
 .stat-card h3 {
   font-size: 16px;
-  color: #6b7280;
+  color: var(--muted);
   margin: 0 0 12px;
 }
 
@@ -450,7 +450,7 @@ async function handleArchiveTask(task) {
 }
 
 .upcoming {
-  color: #2563eb;
+  color: var(--primary);
 }
 
 .overdue {
@@ -463,14 +463,14 @@ async function handleArchiveTask(task) {
 
 .tasks-section {
   background: white;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border);
   border-radius: 10px;
   overflow: hidden;
 }
 
 .section-header {
   padding: 20px 24px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--border);
 }
 
 .section-header h2 {
@@ -490,13 +490,13 @@ table {
 
 th, td {
   padding: 16px 24px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--border);
 }
 
 th {
-  background: #f9fafb;
+  background: var(--surface-muted);
   font-size: 14px;
-  color: #6b7280;
+  color: var(--muted);
 }
 
 td {
@@ -513,7 +513,7 @@ td {
 
 .status.upcoming {
   background: #dbeafe;
-  color: #1d4ed8;
+  color: var(--primary-hover);
 }
 
 .status.overdue {
@@ -523,7 +523,7 @@ td {
 
 .empty-message {
   text-align: center;
-  color: #6b7280;
+  color: var(--muted);
   padding: 30px;
 }
 
@@ -547,7 +547,7 @@ td {
   background: #16a34a;
   color: white;
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 8px 14px;
   cursor: pointer;
 }
@@ -599,8 +599,8 @@ td {
 .modal-field textarea {
   width: 100%;
   padding: 12px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
 }
 
 .modal-actions {
@@ -614,17 +614,17 @@ td {
 .save-completion-button {
   padding: 10px 16px;
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   cursor: pointer;
 }
 
 .cancel-button {
-  background: #e5e7eb;
-  color: #374151;
+  background: var(--border);
+  color: var(--secondary-text);
 }
 
 .save-completion-button {
-  background: #2563eb;
+  background: var(--primary);
   color: white;
 }
 
@@ -643,7 +643,7 @@ td {
 .edit-button,
 .archive-button {
   padding: 8px 14px;
-  border-radius: 6px;
+  border-radius: 8px;
   font-size: 14px;
   text-decoration: none;
   cursor: pointer;
@@ -655,13 +655,13 @@ td {
 }
 
 .archive-button {
-  background: #f3f4f6;
-  color: #374151;
-  border: 1px solid #d1d5db;
+  background: var(--surface-muted);
+  color: var(--secondary-text);
+  border: 1px solid var(--input-border);
 }
 
 .archive-button:hover {
-  background: #e5e7eb;
+  background: var(--border);
 }
 .stat-number {
   margin: 0;
@@ -682,4 +682,6 @@ button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+.stat-card, .tasks-section { box-shadow: var(--shadow); border-radius: var(--radius); } .stat-card { border-top: 3px solid var(--primary); } .stat-card:nth-child(2) { border-top-color: #dc2626; } .stat-card:nth-child(3) { border-top-color: #15803d; } .stat-card h3 { font-size: 14px; font-weight: 600; } .stat-number { font-size: 38px; letter-spacing: -.04em; } .stat-number.completed { color: #15803d; } .complete-button { background: #15803d; } .complete-button:hover { background: #166534; } .edit-button { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; } .edit-button:hover { background: #dbeafe; } .task-actions { display: table-cell; } .task-actions > * { display: inline-block; margin: 3px 4px 3px 0; vertical-align: middle; } .completion-modal { border-radius: var(--radius); box-shadow: 0 20px 60px #0f172a40; } .modal-overlay { background: #0f172a99; } .modal-field textarea { resize: vertical; } .save-completion-button:hover { background: var(--primary-hover); } .error-message button { margin-left: 10px; }
 </style>

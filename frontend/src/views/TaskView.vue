@@ -447,7 +447,7 @@ async function saveTask() {
 .task-form {
   background: white;
   padding: 30px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border);
   border-radius: 10px;
 }
 
@@ -469,8 +469,8 @@ async function saveTask() {
 .recurring-inputs select {
   width: 100%;
   padding: 12px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
   background: white;
 }
 
@@ -480,7 +480,7 @@ async function saveTask() {
 
 .recurring-section {
   padding: 20px;
-  background: #f9fafb;
+  background: var(--surface-muted);
   border-radius: 8px;
   margin-bottom: 28px;
 }
@@ -524,32 +524,32 @@ async function saveTask() {
 .cancel-button,
 .save-button {
   padding: 12px 20px;
-  border-radius: 6px;
+  border-radius: 8px;
   text-decoration: none;
   font-weight: 600;
   cursor: pointer;
 }
 
 .cancel-button {
-  background: #e5e7eb;
-  color: #374151;
+  background: var(--border);
+  color: var(--secondary-text);
 }
 
 .save-button {
   border: none;
-  background: #2563eb;
+  background: var(--primary);
   color: white;
 }
 
 .save-button:hover {
-  background: #1d4ed8;
+  background: var(--primary-hover);
 }
 
 .error-message {
   background: #fee2e2;
   color: #991b1b;
   padding: 12px;
-  border-radius: 6px;
+  border-radius: 8px;
   margin-bottom: 20px;
 }
 
@@ -562,4 +562,6 @@ async function saveTask() {
     grid-template-columns: 1fr;
   }
 }
+
+.task-form { border-radius: var(--radius); box-shadow: var(--shadow); } .form-group label { font-size: 14px; color: var(--secondary-text); } .recurring-section { border: 1px solid var(--border); } .checkbox-label input { accent-color: var(--primary); width: 18px; height: 18px; } .recurring-inputs .form-group { margin-bottom: 0; } .cancel-button { background: var(--surface-muted); border: 1px solid var(--border); } .cancel-button:hover { background: var(--border); } .form-actions { flex-wrap: wrap; }
 </style>
