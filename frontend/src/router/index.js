@@ -1,3 +1,5 @@
+// Define application pages and control navigation based on login status.
+
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuth } from '../composables/useAuth.js'
 
@@ -7,9 +9,11 @@ import TaskView from '../views/TaskView.vue'
 import HistoryView from '../views/HistoryView.vue'
 import ArchivedView from '../views/ArchivedView.vue'
 
+// Use normal browser URLs and the configured application base path.
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
 
+  // Match each URL to its Vue page and mark pages that require login.
   routes: [
     {
       path: '/',
@@ -34,6 +38,7 @@ const router = createRouter({
       meta: { requiresAuth: true }
     },
     {
+      // Reuse the task form and pass the task ID through the URL.
       path: '/tasks/:id/edit',
       name: 'edit-task',
       component: TaskView,
@@ -52,12 +57,14 @@ const router = createRouter({
       meta: { requiresAuth: true }
     },
     {
+      // Send unknown URLs back to the dashboard.
       path: '/:pathMatch(.*)*',
       redirect: '/dashboard'
     }
   ]
 })
 
+// Check login requirements before opening a page.
 router.beforeEach(async (to) => {
   const {
     isAuthenticated,
