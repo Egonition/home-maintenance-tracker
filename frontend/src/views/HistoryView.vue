@@ -1,13 +1,17 @@
 <script setup>
+// Display completed maintenance records and allow searching by task name.
 import { computed, onMounted, ref } from 'vue'
 import { useMaintenanceApi } from '../composables/useMaintenanceApi.js'
 
 const { history, loading, error, loadData } = useMaintenanceApi()
 
+// Load the latest history when the page opens.
 onMounted(loadData)
 
+// Store the search text entered by the user.
 const search = ref('')
 
+// Match task names without case sensitivity and show newest dates first.
 const filteredHistory = computed(() =>
   history.value
     .filter(record =>
@@ -20,6 +24,7 @@ const filteredHistory = computed(() =>
     )
 )
 
+// Format the stored date using local midnight to avoid shifting the day.
 function formatDate(date) {
   return new Date(`${date}T00:00:00`).toLocaleDateString(
     'en-US',
@@ -31,6 +36,7 @@ function formatDate(date) {
   )
 }
 
+// Display the saved cost in US dollars.
 function formatCost(cost) {
   return Number(cost).toLocaleString('en-US', {
     style: 'currency',
@@ -47,6 +53,7 @@ function formatCost(cost) {
     </div>
 
     <div class="history-card">
+      <!-- Update the search results as the user types. -->
       <div class="history-toolbar">
         <input
           v-model="search"
@@ -69,6 +76,7 @@ function formatCost(cost) {
           </thead>
 
           <tbody>
+            <!-- Show a request error with a retry option. -->
             <tr v-if="error">
               <td colspan="5" class="empty-message" role="alert">
                 {{ error }}
@@ -77,11 +85,13 @@ function formatCost(cost) {
                 </button>
               </td>
             </tr>
+            <!-- Show loading feedback while records are retrieved. -->
             <tr v-if="loading">
               <td colspan="5" class="empty-message" role="status">
                 Loading maintenance history...
               </td>
             </tr>
+            <!-- Display matching records or an empty message. -->
             <template v-else>
               <tr
                 v-for="record in filteredHistory"

@@ -1,4 +1,5 @@
 <script setup>
+// Display maintenance totals, pending tasks and the task completion form.
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useMaintenanceApi } from '../composables/useMaintenanceApi.js'
 
@@ -13,6 +14,7 @@ const {
   archiveTask
 } = useMaintenanceApi()
 
+// Build a date string from the browser local date.
 function getToday() {
   const date = new Date()
 
@@ -23,42 +25,51 @@ function getToday() {
   ].join('-')
 }
 
+// Use the date when this page opens for dashboard status calculations.
 const today = getToday()
 
+// Count pending tasks due today or later.
 const upcomingCount = computed(() =>
   activeTasks.value.filter(task =>
     task.dueDate >= today
   ).length
 )
 
+// Count pending tasks with a past due date.
 const overdueCount = computed(() =>
   activeTasks.value.filter(task =>
     task.dueDate < today
   ).length
 )
 
+// Count maintenance history entries, including repeated completions.
 const completedCount = computed(() =>
   history.value.length
 )
 
+// Sort a copy of the pending tasks by due date.
 const sortedTasks = computed(() =>
   [...activeTasks.value].sort((a, b) =>
     a.dueDate.localeCompare(b.dueDate)
   )
 )
 
+// Track the selected task and completion dialog state.
 const selectedTask = ref(null)
 const showCompletionModal = ref(false)
 const completionError = ref('')
 
+// Store the completion date, optional cost and notes.
 const completionForm = reactive({
   completedDate: today,
   cost: '',
   notes: ''
 })
 
+// Load the latest maintenance records when the dashboard opens.
 onMounted(loadData)
 
+// Choose a status label based on the due date.
 function getTaskStatus(task) {
   if (task.dueDate < today) {
     return 'Overdue'
@@ -71,6 +82,7 @@ function getTaskStatus(task) {
   return 'Upcoming'
 }
 
+// Reset the form for the selected task before opening the dialog.
 function openCompletionModal(task) {
   selectedTask.value = task
 
@@ -82,6 +94,7 @@ function openCompletionModal(task) {
   showCompletionModal.value = true
 }
 
+// Keep the dialog open while a save is running.
 function closeCompletionModal() {
   if (saving.value) {
     return
@@ -92,6 +105,7 @@ function closeCompletionModal() {
   completionError.value = ''
 }
 
+// Validate completion details before sending them to the backend.
 async function handleCompleteTask() {
   completionError.value = ''
 
@@ -113,6 +127,7 @@ async function handleCompleteTask() {
     return
   }
 
+  // Allow an empty cost or a valid nonnegative number.
   const cost = completionForm.cost
 
   if (
@@ -128,6 +143,7 @@ async function handleCompleteTask() {
     return
   }
 
+  // Save the completion through the shared maintenance API.
   const success = await completeTask(
     selectedTask.value.id,
     {
@@ -147,6 +163,7 @@ async function handleCompleteTask() {
   closeCompletionModal()
 }
 
+// Ask for confirmation before hiding a task from the active list.
 async function handleArchiveTask(task) {
   if (saving.value) {
     return
@@ -166,6 +183,7 @@ async function handleArchiveTask(task) {
 
 <template>
   <section class="dashboard">
+    <!-- Page heading and shortcut to create a task. -->
     <div class="dashboard-header">
       <div>
         <h1>Maintenance Dashboard</h1>
@@ -183,6 +201,7 @@ async function handleArchiveTask(task) {
       </RouterLink>
     </div>
 
+    <!-- Show request errors and provide a retry button. -->
     <div v-if="error" class="error-message">
       {{ error }}
 
@@ -200,6 +219,7 @@ async function handleArchiveTask(task) {
     </div>
 
     <template v-else>
+      <!-- Display totals calculated from shared maintenance records. -->
       <div class="stats-grid">
         <div class="stat-card">
           <h3>Upcoming Tasks</h3>
@@ -217,6 +237,7 @@ async function handleArchiveTask(task) {
         </div>
       </div>
 
+      <!-- List pending tasks and their available actions. -->
       <div class="tasks-section">
         <div class="section-header">
           <h2>Maintenance Tasks</h2>
@@ -274,6 +295,7 @@ async function handleArchiveTask(task) {
                   </span>
                 </td>
 
+                <!-- Provide edit, complete and archive actions for each task. -->
                 <td class="task-actions">
                   <RouterLink
                     :to="`/tasks/${task.id}/edit`"
@@ -328,6 +350,7 @@ async function handleArchiveTask(task) {
           {{ completionError }}
         </div>
 
+        <!-- Submit completion details without reloading the page. -->
         <form @submit.prevent="handleCompleteTask">
           <div class="modal-field">
             <label for="completedDate">

@@ -1,16 +1,20 @@
 <script setup>
+// List archived maintenance tasks and allow users to restore them.
 import { onMounted } from 'vue'
 import { useMaintenanceApi } from '../composables/useMaintenanceApi.js'
 
 const { archivedTasks, loading, saving, error, loadData, restoreTask } = useMaintenanceApi()
 
+// Load the latest records when the page opens.
 onMounted(loadData)
 
+// Restore a task only when no load or save is running.
 async function handleRestore(taskId) {
   if (saving.value || loading.value) return
   await restoreTask(taskId)
 }
 
+// Format the stored date using local midnight to avoid shifting the day.
 function formatDate(date) {
   return new Date(`${date}T00:00:00`).toLocaleDateString(
     'en-US',
@@ -41,6 +45,7 @@ function formatDate(date) {
           </thead>
 
           <tbody>
+            <!-- Show an error and allow another attempt to load records. -->
             <tr v-if="error">
               <td colspan="4" class="empty-message" role="alert">
                 {{ error }}
@@ -49,11 +54,13 @@ function formatDate(date) {
                 </button>
               </td>
             </tr>
+            <!-- Show loading feedback before displaying the records. -->
             <tr v-if="loading">
               <td colspan="4" class="empty-message" role="status">
                 Loading archived tasks...
               </td>
             </tr>
+            <!-- List archived tasks with a restore button for each one. -->
             <template v-else>
               <tr
                 v-for="task in archivedTasks"

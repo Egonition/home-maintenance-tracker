@@ -1,5 +1,6 @@
 
 <script setup>
+// Use one form to create new maintenance tasks or edit existing tasks.
 import { computed, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useMaintenanceApi } from '../composables/useMaintenanceApi.js'
@@ -17,19 +18,24 @@ const {
   updateTask
 } = useMaintenanceApi()
 
+// Track form errors, category loading and whether the form is ready.
 const error = ref('')
 const categories = ref([])
 const categoriesLoading = ref(true)
 const categoriesError = ref('')
 const pageLoading = ref(true)
+// Set default values for a new maintenance task.
 const formReady = ref(false)
 
+// Identify the latest form load so an older response cannot fill the wrong form.
 let formVersion = 0
 
+// A task ID in the URL means the user is editing an existing task.
 const isEditing = computed(() =>
   Boolean(route.params.id)
 )
 
+// Find the selected task in the current user records, excluding archived tasks.
 const existingTask = computed(() =>
   tasks.value.find(task =>
     task.id === String(route.params.id) &&
@@ -47,6 +53,7 @@ const form = reactive({
   recurrenceUnit: 'months'
 })
 
+// Retrieve category choices from the backend and handle loading errors.
 async function loadCategories() {
   categoriesLoading.value = true
   categoriesError.value = ''
@@ -73,6 +80,7 @@ async function loadCategories() {
   }
 }
 
+// Load categories and, when editing, the latest task records.
 async function initializeForm() {
   const currentVersion = ++formVersion
 
@@ -88,6 +96,7 @@ async function initializeForm() {
         : Promise.resolve(true)
     ])
 
+    // Ignore results from a previous form load.
     if (currentVersion !== formVersion) {
       return
     }
@@ -113,6 +122,7 @@ async function initializeForm() {
       return
     }
 
+    // Fill the form with saved task details or defaults for a new task.
     Object.assign(form, {
       name: task?.name ?? '',
       categoryId: task?.categoryId ?? '',
@@ -132,12 +142,14 @@ async function initializeForm() {
   }
 }
 
+// Reload the form when the task ID changes, including the first visit.
 watch(
   () => route.params.id,
   initializeForm,
   { immediate: true }
 )
 
+// Check form values before creating or updating a task.
 async function saveTask() {
   error.value = ''
 
@@ -177,6 +189,7 @@ async function saveTask() {
     return
   }
 
+  // Validate the repeat interval and unit only for recurring tasks.
   if (form.isRecurring) {
     const interval = Number(form.recurrenceInterval)
 
@@ -204,6 +217,7 @@ async function saveTask() {
     }
   }
 
+  // Prepare clean values for the maintenance API and omit repeat details for standard tasks.
   const taskData = {
     name: form.name.trim(),
     categoryId: Number(form.categoryId),
@@ -220,6 +234,7 @@ async function saveTask() {
       : null
   }
 
+  // Choose between updating an existing task and creating a new one.
   let success
 
   if (isEditing.value) {
@@ -244,12 +259,14 @@ async function saveTask() {
     return
   }
 
+  // Return to the dashboard after a successful save.
   await router.push('/dashboard')
 }
 </script>
 
 <template>
   <section class="task-page">
+    <!-- Change the heading depending on whether the user is adding or editing. -->
     <div class="page-header">
       <h1>
         {{ isEditing ? 'Edit Maintenance Task' : 'Add Maintenance Task' }}
@@ -268,6 +285,7 @@ async function saveTask() {
       Loading maintenance information...
     </div>
 
+    <!-- Show the form only after the required information has loaded. -->
     <form
       v-else-if="formReady"
       class="task-form"
@@ -334,6 +352,7 @@ async function saveTask() {
         ></textarea>
       </div>
 
+      <!-- Allow the user to enable recurrence and choose how often the task repeats. -->
       <div class="recurring-section">
         <label class="checkbox-label">
           <input
@@ -387,6 +406,7 @@ async function saveTask() {
         </div>
       </div>
 
+      <!-- Provide cancel and save actions. -->
       <div class="form-actions">
         <RouterLink
           to="/dashboard"
@@ -411,6 +431,7 @@ async function saveTask() {
       </div>
     </form>
 
+    <!-- Allow retrying a failed form load or returning to the dashboard. -->
     <div v-else>
       <button
         type="button"

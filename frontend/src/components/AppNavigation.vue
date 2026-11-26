@@ -1,4 +1,5 @@
 <script setup>
+// Provide page links, a mobile menu and logout.
 import { ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { useAuth } from '../composables/useAuth'
@@ -12,11 +13,14 @@ const {
   logout
 } = useAuth()
 
+// Track logout progress and whether the mobile menu is open.
 const loggingOut = ref(false)
 const menuOpen = ref(false)
+// Close the mobile menu when the current page changes.
 watch(() => router.currentRoute.value.fullPath, () => { menuOpen.value = false })
 
 
+// End the session and return to login; show an alert if logout fails.
 async function handleLogout() {
   loggingOut.value = true
 
@@ -34,6 +38,7 @@ async function handleLogout() {
 <template>
   <header class="navigation">
     <div class="nav-container">
+      <!-- The brand links to the dashboard or login depending on session state. -->
       <RouterLink
         :to="isAuthenticated ? '/dashboard' : '/login'"
         class="brand"
@@ -42,6 +47,7 @@ async function handleLogout() {
         Home Maintenance Tracker
       </RouterLink>
 
+      <!-- Toggle the mobile menu and tell assistive technology whether it is open. -->
       <button v-if="!authLoading" type="button" class="menu-toggle"
         :aria-expanded="menuOpen" aria-controls="main-navigation"
         @click="menuOpen = !menuOpen">
@@ -50,6 +56,7 @@ async function handleLogout() {
       <nav v-if="!authLoading" id="main-navigation" class="nav-links"
         :class="{ 'menu-open': menuOpen }" aria-label="Main navigation"
         @keydown.esc="menuOpen = false" @click="($event.target.closest('a')) && (menuOpen = false)">
+        <!-- Show maintenance links only to logged-in users. -->
         <template v-if="isAuthenticated">
           <RouterLink to="/dashboard">
             Dashboard
@@ -67,6 +74,7 @@ async function handleLogout() {
             Archived
           </RouterLink>
 
+          <!-- Display the current user and provide a logout button. -->
           <div class="account-section">
             <span class="user-name">
               {{ user.first_name }} {{ user.last_name }}

@@ -1,4 +1,5 @@
 <script setup>
+// Provide login and account registration using the shared authentication service.
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuth } from '../composables/useAuth'
@@ -6,11 +7,13 @@ import { useAuth } from '../composables/useAuth'
 const router = useRouter()
 const { login, register } = useAuth()
 
+// Track the selected form mode, request progress and feedback.
 const isRegistering = ref(false)
 const loading = ref(false)
 const error = ref('')
 const success = ref('')
 
+// Store the information entered in the form.
 const form = reactive({
   firstName: '',
   lastName: '',
@@ -19,6 +22,7 @@ const form = reactive({
   confirmPassword: ''
 })
 
+// Clear passwords and feedback when switching between forms.
 function switchMode(registerMode) {
   isRegistering.value = registerMode
   error.value = ''
@@ -27,6 +31,7 @@ function switchMode(registerMode) {
   form.confirmPassword = ''
 }
 
+// Validate the form before sending a login or registration request.
 async function submitForm() {
   error.value = ''
   success.value = ''
@@ -36,6 +41,7 @@ async function submitForm() {
     return
   }
 
+  // Check additional required fields when creating an account.
   if (isRegistering.value) {
     if (!form.firstName.trim() || !form.lastName.trim()) {
       error.value = 'Please enter your first and last name.'
@@ -53,10 +59,12 @@ async function submitForm() {
     }
   }
 
+  // Disable form actions while the request is running.
   loading.value = true
 
   try {
     if (isRegistering.value) {
+      // Send account details using the field names expected by the backend.
       await register({
         first_name: form.firstName.trim(),
         last_name: form.lastName.trim(),
@@ -64,9 +72,11 @@ async function submitForm() {
         password: form.password
       })
 
+      // Return to login after successful registration.
       switchMode(false)
       success.value = 'Account created successfully! You can now log in.'
     } else {
+      // Start a session and navigate to the dashboard.
       await login(form.email.trim(), form.password)
       await router.replace('/dashboard')
     }
@@ -86,6 +96,7 @@ async function submitForm() {
     </div>
 
     <div class="auth-card">
+      <!-- Switch between login and account registration. -->
       <div class="auth-tabs">
         <button
           type="button"
@@ -118,7 +129,9 @@ async function submitForm() {
         {{ success }}
       </div>
 
+      <!-- Submit the form without reloading the page. -->
       <form @submit.prevent="submitForm">
+        <!-- Show name fields and password confirmation only during registration. -->
         <div v-if="isRegistering" class="form-group">
           <label for="firstName">First Name</label>
           <input
@@ -199,6 +212,7 @@ async function submitForm() {
         </button>
       </form>
 
+      <!-- Offer another way to switch between the two forms. -->
       <p class="switch-mode">
         {{
           isRegistering

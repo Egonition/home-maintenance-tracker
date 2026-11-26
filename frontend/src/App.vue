@@ -1,14 +1,17 @@
 <script setup>
+// Control the main layout and keep protected pages hidden until the session is checked.
 import { watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import AppNavigation from './components/AppNavigation.vue'
 import { useAuth } from './composables/useAuth.js'
 
+// Use the shared login state to decide which page can be shown.
 const { authLoading, authError, sessionMessage, isAuthenticated, checkSession } = useAuth()
 const router = useRouter()
 const route = useRoute()
 
 // Also handle authentication changes without a navigation request.
+// Redirect when the session or current page changes.
 watch([isAuthenticated, authLoading, authError, () => route.fullPath], () => {
   if (authLoading.value || authError.value) return
   if (route.meta.requiresAuth && !isAuthenticated.value) {
@@ -21,13 +24,16 @@ watch([isAuthenticated, authLoading, authError, () => route.fullPath], () => {
 
 
 <template>
+  <!-- Show navigation only after the session check succeeds. -->
   <AppNavigation v-if="!authLoading && !authError" />
 
   <main class="main-content">
+    <!-- Wait for the session check before showing page content. -->
     <div v-if="authLoading" class="loading-message">
       Loading...
     </div>
 
+    <!-- Allow the user to retry a failed session check. -->
     <div v-else-if="authError" class="session-notice" role="alert">
       <p>{{ authError }}</p>
       <button type="button" @click="checkSession">Retry</button>
@@ -37,6 +43,7 @@ watch([isAuthenticated, authLoading, authError, () => route.fullPath], () => {
       <p v-if="sessionMessage && route.name === 'login'" class="session-notice" role="status">
         {{ sessionMessage }}
       </p>
+      <!-- Show the current page only when access is allowed. -->
       <RouterView v-if="!route.meta.requiresAuth || isAuthenticated" />
     </template>
   </main>
