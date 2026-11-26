@@ -1,20 +1,44 @@
 <script setup>
+import { watch } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import AppNavigation from './components/AppNavigation.vue'
 import { useAuth } from './composables/useAuth.js'
 
-const { authLoading } = useAuth()
+const { authLoading, authError, sessionMessage, isAuthenticated, checkSession } = useAuth()
+const router = useRouter()
+const route = useRoute()
+
+// Also handle authentication changes without a navigation request.
+watch([isAuthenticated, authLoading, authError, () => route.fullPath], () => {
+  if (authLoading.value || authError.value) return
+  if (route.meta.requiresAuth && !isAuthenticated.value) {
+    router.replace({ name: 'login' })
+  } else if (route.meta.guestOnly && isAuthenticated.value) {
+    router.replace({ name: 'dashboard' })
+  }
+}, { immediate: true })
 </script>
 
 
 <template>
-  <AppNavigation />
+  <AppNavigation v-if="!authLoading && !authError" />
 
   <main class="main-content">
     <div v-if="authLoading" class="loading-message">
       Loading...
     </div>
 
-    <RouterView v-else />
+    <div v-else-if="authError" class="session-notice" role="alert">
+      <p>{{ authError }}</p>
+      <button type="button" @click="checkSession">Retry</button>
+    </div>
+
+    <template v-else>
+      <p v-if="sessionMessage && route.name === 'login'" class="session-notice" role="status">
+        {{ sessionMessage }}
+      </p>
+      <RouterView v-if="!route.meta.requiresAuth || isAuthenticated" />
+    </template>
   </main>
 </template>
 
@@ -26,7 +50,24 @@ const { authLoading } = useAuth()
 }
 .loading-message {
   text-align: center;
-  font-size: 40px;
+  font-size: 16px;
   color: #6b7280;
+}
+.session-notice {
+  text-align: center;
+  padding: 16px;
+  margin-bottom: 16px;
+  background: #f3f4f6;
+  color: #374151;
+  border-radius: 8px;
+}
+.session-notice button {
+  margin-top: 12px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
 }
 </style>

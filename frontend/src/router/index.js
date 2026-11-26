@@ -62,6 +62,7 @@ router.beforeEach(async (to) => {
   const {
     isAuthenticated,
     authLoading,
+    authError,
     checkSession
   } = useAuth()
 
@@ -69,6 +70,10 @@ router.beforeEach(async (to) => {
   if (authLoading.value) {
     await checkSession()
   }
+
+  // Keep the requested route while the initial session check is unavailable.
+  // App.vue hides protected content and offers a retry.
+  if (authError.value) return true
 
   // Redirect unauthenticated users to login
   if (to.meta.requiresAuth && !isAuthenticated.value) {
