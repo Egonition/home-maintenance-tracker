@@ -1,5 +1,8 @@
 <?php
 
+// Check and clean maintenance task information before it is saved to the database.
+
+// Return a bad-request response when a task field is invalid.
 function validationError(string $message): void
 {
     http_response_code(400);
@@ -11,6 +14,7 @@ function validationError(string $message): void
     exit;
 }
 
+// Validate the submitted fields and return cleaned values for saving.
 function validateTaskData($data, PDO $pdo): array
 {
     if (!is_array($data)) {
@@ -50,6 +54,7 @@ function validateTaskData($data, PDO $pdo): array
         validationError('Please select a valid category.');
     }
 
+    // Check that the selected category actually exists in the database.
     $stmt = $pdo->prepare(
         'SELECT category_id
          FROM categories
@@ -70,6 +75,7 @@ function validateTaskData($data, PDO $pdo): array
         validationError('Please enter a valid due date.');
     }
 
+    // Split the date into parts so PHP can check whether it is a real calendar date.
     [$year, $month, $day] = array_map(
         'intval',
         explode('-', $dueDate)
@@ -88,6 +94,7 @@ function validateTaskData($data, PDO $pdo): array
 
     $description = trim($description);
 
+    // Keep the description within the byte limit of the database TEXT column.
     if (strlen($description) > 65535) {
         validationError('Description is too long.');
     }
@@ -99,9 +106,11 @@ function validateTaskData($data, PDO $pdo): array
         validationError('Invalid recurring task setting.');
     }
 
+    // Leave recurrence details empty for tasks that do not repeat.
     $recurrenceInterval = null;
     $recurrenceUnit = null;
 
+    // Require a valid interval and unit only when the task repeats.
     if ($isRecurring) {
         if (!is_int($data['recurrence_interval'] ?? null)) {
             validationError('Invalid recurrence interval.');
@@ -140,6 +149,7 @@ function validateTaskData($data, PDO $pdo): array
         }
     }
 
+    // Return the cleaned fields in the format expected by the task endpoints.
     return [
         'task_name' => $taskName,
         'category_id' => $categoryId,

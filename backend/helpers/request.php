@@ -1,5 +1,8 @@
 <?php
 
+// Provide shared checks and error responses for API endpoints.
+
+// Send a JSON error with the correct HTTP status and stop processing.
 function requestError(int $status, string $message): void
 {
     http_response_code($status);
@@ -13,6 +16,7 @@ function requestError(int $status, string $message): void
     exit;
 }
 
+// Only allow the HTTP method expected by the endpoint.
 function requireMethod(string $method): void
 {
     if ($_SERVER['REQUEST_METHOD'] !== $method) {
@@ -22,6 +26,7 @@ function requireMethod(string $method): void
     }
 }
 
+// Reject requests explicitly marked by the browser as coming from another site.
 function rejectCrossSiteRequest(): void
 {
     $fetchSite = $_SERVER['HTTP_SEC_FETCH_SITE'] ?? '';
@@ -31,8 +36,10 @@ function rejectCrossSiteRequest(): void
     }
 }
 
+// Read the request body and reject unsupported content types or invalid JSON.
 function readJsonRequest(): array
 {
+    // Ignore optional content type parameters when checking for JSON.
     $contentType = strtolower(
         trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '')[0])
     );
@@ -44,6 +51,7 @@ function readJsonRequest(): array
         );
     }
 
+    // Convert the JSON body into a PHP value before validating it.
     $data = json_decode(
         file_get_contents('php://input'),
         true
