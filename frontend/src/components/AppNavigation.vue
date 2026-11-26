@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { useAuth } from '../composables/useAuth'
 
@@ -13,6 +13,8 @@ const {
 } = useAuth()
 
 const loggingOut = ref(false)
+const menuOpen = ref(false)
+watch(() => router.currentRoute.value.fullPath, () => { menuOpen.value = false })
 
 
 async function handleLogout() {
@@ -35,11 +37,19 @@ async function handleLogout() {
       <RouterLink
         :to="isAuthenticated ? '/dashboard' : '/login'"
         class="brand"
+        @click="menuOpen = false"
       >
         Home Maintenance Tracker
       </RouterLink>
 
-      <nav v-if="!authLoading" class="nav-links">
+      <button v-if="!authLoading" type="button" class="menu-toggle"
+        :aria-expanded="menuOpen" aria-controls="main-navigation"
+        @click="menuOpen = !menuOpen">
+        {{ menuOpen ? 'Close' : 'Menu' }}
+      </button>
+      <nav v-if="!authLoading" id="main-navigation" class="nav-links"
+        :class="{ 'menu-open': menuOpen }" aria-label="Main navigation"
+        @keydown.esc="menuOpen = false" @click="($event.target.closest('a')) && (menuOpen = false)">
         <template v-if="isAuthenticated">
           <RouterLink to="/dashboard">
             Dashboard
@@ -170,4 +180,16 @@ async function handleLogout() {
 }
 
 .navigation { background: #1e293b; border-bottom: 1px solid #334155; } .brand { font-weight: 700; letter-spacing: -.025em; } .nav-links { gap: 8px; } .nav-links a { color: #e2e8f0; padding: 9px 11px; border-radius: 7px; } .nav-links a:hover { background: #334155; } .nav-links a.router-link-active { background: #334155; color: #bfdbfe; text-decoration: none; } .user-name { color: #e2e8f0; }
+
+.menu-toggle { display: none; }
+.brand, .user-name { overflow-wrap: anywhere; min-width: 0; }
+@media (max-width: 767px) {
+  .nav-container { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 12px; gap: 12px; }
+  .brand { font-size: 16px; }
+  .menu-toggle { display: block; min-height: 44px; padding: 8px 12px; border: 1px solid #94a3b8; border-radius: 8px; background: #334155; color: white; }
+  .nav-links { display: none; grid-column: 1 / -1; min-width: 0; }
+  .nav-links.menu-open { display: flex; flex-direction: column; align-items: stretch; }
+  .nav-links a, .logout-button { min-height: 44px; display: flex; align-items: center; }
+  .account-section { flex-wrap: wrap; justify-content: space-between; padding: 12px 0 0; border-top: 1px solid #64748b; }
+}
 </style>

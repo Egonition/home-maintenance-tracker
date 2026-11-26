@@ -231,7 +231,7 @@ async function handleArchiveTask(task) {
 
         <div
           v-if="sortedTasks.length"
-          class="table-container"
+          class="table-container" tabindex="0" role="region" aria-label="Maintenance tasks table, scroll horizontally if needed"
         >
           <table class="task-table">
             <thead>
@@ -684,4 +684,23 @@ button:disabled {
 }
 
 .stat-card, .tasks-section { box-shadow: var(--shadow); border-radius: var(--radius); } .stat-card { border-top: 3px solid var(--primary); } .stat-card:nth-child(2) { border-top-color: #dc2626; } .stat-card:nth-child(3) { border-top-color: #15803d; } .stat-card h3 { font-size: 14px; font-weight: 600; } .stat-number { font-size: 38px; letter-spacing: -.04em; } .stat-number.completed { color: #15803d; } .complete-button { background: #15803d; } .complete-button:hover { background: #166534; } .edit-button { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; } .edit-button:hover { background: #dbeafe; } .task-actions { display: table-cell; } .task-actions > * { display: inline-block; margin: 3px 4px 3px 0; vertical-align: middle; } .completion-modal { border-radius: var(--radius); box-shadow: 0 20px 60px #0f172a40; } .modal-overlay { background: #0f172a99; } .modal-field textarea { resize: vertical; } .save-completion-button:hover { background: var(--primary-hover); } .error-message button { margin-left: 10px; }
+
+.stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.task-table td:first-child { overflow-wrap: anywhere; }
+@media (min-width: 768px) and (max-width: 1023px) { .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1023px) { .task-table { min-width: 720px; } }
+@media (max-width: 767px) {
+  .dashboard-header { flex-direction: column; align-items: stretch; gap: 14px; margin-bottom: 20px; }
+  .add-button { text-align: center; min-height: 44px; }
+  .stats-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 20px; }
+  .stat-card { padding: 16px; }
+  .section-header { padding: 16px; }
+  .task-table th, .task-table td { padding: 12px; }
+  .task-actions > * { min-height: 44px; padding: 11px 12px; }
+  .modal-overlay { padding: 12px; }
+  .completion-modal { padding: 18px; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); }
+  .modal-field input, .modal-field textarea { font-size: 16px; }
+  .modal-actions { flex-wrap: wrap; }
+  .modal-actions button { flex: 1 1 120px; min-height: 44px; }
+}
 </style>

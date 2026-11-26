@@ -33,3 +33,14 @@ input:disabled, select:disabled, textarea:disabled { opacity: .7; cursor: not-al
 table th { font-weight: 600; }
 table tbody tr:hover { background: #f8fafc; }
 table tbody tr:last-child td { border-bottom: 0; }
+
+/* Responsive foundations */
+.table-container { max-width: 100%; }
+@media (max-width: 767px) {
+  h1 { font-size: 25px; overflow-wrap: anywhere; }
+  input:not([type=checkbox]), select, textarea { font-size: 16px; min-width: 0; }
+  .error-message, .empty-message { overflow-wrap: anywhere; }
+  .error-message button { min-height: 44px; }
+}
+
+.table-container:focus-visible { outline: 3px solid #60a5fa; outline-offset: -3px; }

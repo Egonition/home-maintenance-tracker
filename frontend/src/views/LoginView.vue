@@ -362,4 +362,12 @@ button:disabled {
 }
 
 .auth-page { max-width: 480px; } .auth-card { border-radius: var(--radius); box-shadow: var(--shadow); padding: 32px; } .auth-card h2 { margin-top: 0; } .auth-tabs button.active { color: var(--primary); } .auth-heading h1 { letter-spacing: -.035em; } @media (max-width: 480px) { .auth-page { padding: 0; margin: 16px auto; } .auth-card { padding: 20px; } }
+
+@media (max-width: 767px) {
+  .auth-page { padding: 0; margin: 16px auto; }
+  .auth-card { padding: 20px 16px; }
+  .auth-heading h1 { font-size: 25px; }
+  .form-group input { font-size: 16px; }
+  .auth-tabs button, .submit-button, .switch-mode button { min-height: 44px; }
+}
 </style>

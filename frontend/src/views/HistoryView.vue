@@ -56,7 +56,7 @@ function formatCost(cost) {
         />
       </div>
 
-      <div class="table-container">
+      <div class="table-container" tabindex="0" role="region" aria-label="Maintenance history table, scroll horizontally if needed">
         <table>
           <thead>
             <tr>
@@ -179,4 +179,7 @@ button:disabled {
 }
 
 .history-card { border-radius: var(--radius); box-shadow: var(--shadow); } .history-toolbar { background: var(--surface); } td:last-child { overflow-wrap: anywhere; }
+
+@media (max-width: 1023px) { table { min-width: 640px; } }
+@media (max-width: 767px) { th, td { padding: 12px; } td { overflow-wrap: anywhere; } .retry-button { min-height: 44px; } .history-toolbar { padding: 14px; } .history-toolbar input { max-width: none; font-size: 16px; } }
 </style>

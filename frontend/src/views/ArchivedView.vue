@@ -29,7 +29,7 @@ function formatDate(date) {
     <p>View and restore maintenance tasks you've archived.</p>
 
     <div class="archive-card">
-      <div class="table-container">
+      <div class="table-container" tabindex="0" role="region" aria-label="Archived tasks table, scroll horizontally if needed">
         <table>
           <thead>
             <tr>
@@ -154,4 +154,7 @@ button:disabled {
 }
 
 .archive-card { border-radius: var(--radius); box-shadow: var(--shadow); }
+
+@media (max-width: 1023px) { table { min-width: 600px; } }
+@media (max-width: 767px) { th, td { padding: 12px; } td { overflow-wrap: anywhere; } .retry-button { min-height: 44px; } .restore-button { min-height: 44px; } }
 </style>

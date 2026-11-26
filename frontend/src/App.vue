@@ -72,4 +72,7 @@ watch([isAuthenticated, authLoading, authError, () => route.fullPath], () => {
 }
 
 .session-notice { border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow); } .session-notice p { margin: 0; }
+
+@media (max-width: 1023px) { .main-content { padding: 24px 20px; } }
+@media (max-width: 767px) { .main-content { padding: 20px 12px; } .session-notice button { min-height: 44px; } }
 </style>

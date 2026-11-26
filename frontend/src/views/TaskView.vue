@@ -564,4 +564,15 @@ async function saveTask() {
 }
 
 .task-form { border-radius: var(--radius); box-shadow: var(--shadow); } .form-group label { font-size: 14px; color: var(--secondary-text); } .recurring-section { border: 1px solid var(--border); } .checkbox-label input { accent-color: var(--primary); width: 18px; height: 18px; } .recurring-inputs .form-group { margin-bottom: 0; } .cancel-button { background: var(--surface-muted); border: 1px solid var(--border); } .cancel-button:hover { background: var(--border); } .form-actions { flex-wrap: wrap; }
+
+@media (max-width: 767px) {
+  .task-form { padding: 16px; }
+  .recurring-section { padding: 14px; }
+  .recurring-inputs { grid-template-columns: minmax(0, 1fr); }
+  .recurring-inputs label { white-space: normal; }
+  .recurring-inputs input, .recurring-inputs select { font-size: 16px; }
+  .checkbox-label { min-height: 44px; }
+  .checkbox-label input { flex-shrink: 0; }
+  .form-actions > * { flex: 1 1 120px; text-align: center; min-height: 44px; }
+}
 </style>
