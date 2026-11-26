@@ -14,5 +14,10 @@ function requireAuth(): int
         exit;
     }
 
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        require_once __DIR__ . '/csrf.php';
+        requireCsrf();
+    }
+
     return (int) $_SESSION['user_id'];
 }

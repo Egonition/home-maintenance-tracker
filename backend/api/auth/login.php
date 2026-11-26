@@ -8,16 +8,12 @@ require_once __DIR__ . '/../../helpers/request.php';
 requireMethod('POST');
 rejectCrossSiteRequest();
 
+require_once __DIR__ . '/../../helpers/csrf.php';
+requireCsrf();
+
 $data = readJsonRequest();
 
-require_once __DIR__ . '/../../config/session.php';
 require_once __DIR__ . '/../../config/database.php';
-
-// Read request data
-$data = json_decode(
-    file_get_contents('php://input'),
-    true
-);
 
 if (
     !is_array($data) ||
@@ -49,7 +45,10 @@ if (
     exit;
 }
 
+require_once __DIR__ . '/../../helpers/rate_limit.php';
+
 try {
+    $limits = beginLoginLimit($pdo, $email);
     // Find the user by email
     $stmt = $pdo->prepare(
         'SELECT user_id, first_name, last_name,
@@ -63,19 +62,17 @@ try {
     $user = $stmt->fetch();
 
     // Verify the email and password
-    if (
-        !$user ||
-        !password_verify(
-            $password,
-            $user['password_hash']
-        )
-    ) {
+    $valid = password_verify($password, $user['password_hash'] ?? '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi');
+    if (!$user || !$valid) {
+        finishLoginLimit($pdo, $limits, false);
         http_response_code(401);
         echo json_encode([
             'error' => 'Invalid email or password.'
         ]);
         exit;
     }
+
+    finishLoginLimit($pdo, $limits, true);
 
     // Generate a new session ID after login
     session_regenerate_id(true);
@@ -95,7 +92,8 @@ try {
         ]
     ]);
 
-} catch (PDOException $e) {
+} catch (Throwable $e) {
+    if ($pdo->inTransaction()) { $pdo->rollBack(); }
     error_log($e->getMessage());
 
     http_response_code(500);

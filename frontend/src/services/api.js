@@ -21,6 +21,14 @@ export async function apiRequest(endpoint, method = 'GET', body = null) {
     options.body = JSON.stringify(body)
   }
 
+  if (method.toUpperCase() === 'POST') {
+    const tokenData = await apiRequest('auth/csrf.php')
+    if (requestVersion !== authVersion) {
+      throw new Error('Your session changed. Please try again.')
+    }
+    options.headers['X-CSRF-Token'] = tokenData.csrf_token
+  }
+
   let response
   try {
     response = await fetch(`/api/${endpoint}`, options)

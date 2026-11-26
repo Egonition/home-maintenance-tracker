@@ -8,6 +8,9 @@ require_once __DIR__ . '/../../helpers/request.php';
 requireMethod('POST');
 rejectCrossSiteRequest();
 
+require_once __DIR__ . '/../../helpers/csrf.php';
+requireCsrf();
+
 $data = readJsonRequest();
 
 require_once __DIR__ . '/../../config/database.php';
@@ -75,7 +78,7 @@ if (
 ) {
     http_response_code(400);
     echo json_encode([
-        'error' => 'Password must be between 8 and 72 characters and cannot contain null characters.'
+        'error' => 'Password must be between 8 and 72 bytes and cannot contain null characters.'
     ]);
     exit;
 }

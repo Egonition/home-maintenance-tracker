@@ -8,7 +8,9 @@ require_once __DIR__ . '/../../helpers/request.php';
 requireMethod('POST');
 rejectCrossSiteRequest();
 
-require_once __DIR__ . '/../../config/session.php';
+require_once __DIR__ . '/../../helpers/csrf.php';
+requireCsrf();
+
 
 // Clear session data
 $_SESSION = [];
