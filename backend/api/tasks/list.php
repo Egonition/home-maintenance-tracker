@@ -3,15 +3,9 @@
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
 
-if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
-    http_response_code(405);
+require_once __DIR__ . '/../../helpers/request.php';
 
-    echo json_encode([
-        'error' => 'Method not allowed.'
-    ]);
-
-    exit;
-}
+requireMethod('GET');
 
 require_once __DIR__ . '/../../helpers/auth.php';
 

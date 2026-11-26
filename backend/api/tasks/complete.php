@@ -3,15 +3,10 @@
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    http_response_code(405);
+require_once __DIR__ . '/../../helpers/request.php';
 
-    echo json_encode([
-        'error' => 'Method not allowed.'
-    ]);
-
-    exit;
-}
+requireMethod('POST');
+rejectCrossSiteRequest();
 
 require_once __DIR__ . '/../../helpers/auth.php';
 
@@ -44,6 +39,12 @@ if (
     !checkdate($month, $day, $year)
 ) {
     taskError(400, 'Please enter a valid completion date.');
+}
+
+// Use the application's Central Time calendar policy.
+$latestDate = (new DateTimeImmutable('today', new DateTimeZone('America/Chicago')))->format('Y-m-d');
+if ($completedDate > $latestDate) {
+    taskError(400, 'Completion date cannot be in the future.');
 }
 
 // Validate maintenance cost

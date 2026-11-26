@@ -1,43 +1,23 @@
 <?php
 
+require_once __DIR__ . '/request.php';
+
 function taskError(int $status, string $message): void
 {
-    http_response_code($status);
-
-    echo json_encode([
-        'error' => $message
-    ]);
-
-    exit;
+    requestError($status, $message);
 }
 
 function readTaskRequest(): array
 {
-    $contentType = strtolower(trim(
-        explode(';', $_SERVER['CONTENT_TYPE'] ?? '')[0]
-    ));
-
-    if ($contentType !== 'application/json') {
-        taskError(
-            415,
-            'Content type must be application/json.'
-        );
-    }
-
-    $data = json_decode(
-        file_get_contents('php://input'),
-        true
-    );
-
-    if (!is_array($data)) {
-        taskError(400, 'Invalid request data.');
-    }
-
-    return $data;
+    return readJsonRequest();
 }
 
 function validateTaskId(array $data): int
 {
+    if (!is_int($data['task_id'] ?? null)) {
+        taskError(400, 'Invalid task ID.');
+    }
+
     $taskId = filter_var(
         $data['task_id'] ?? null,
         FILTER_VALIDATE_INT,

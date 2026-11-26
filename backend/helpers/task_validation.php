@@ -36,10 +36,14 @@ function validateTaskData($data, PDO $pdo): array
     }
 
     // Validate category
+    if (!is_int($data['category_id'] ?? null)) {
+        validationError('Please select a valid category.');
+    }
+
     $categoryId = filter_var(
         $data['category_id'] ?? null,
         FILTER_VALIDATE_INT,
-        ['options' => ['min_range' => 1]]
+        ['options' => ['min_range' => 1, 'max_range' => 2147483647]]
     );
 
     if ($categoryId === false) {
@@ -99,6 +103,10 @@ function validateTaskData($data, PDO $pdo): array
     $recurrenceUnit = null;
 
     if ($isRecurring) {
+        if (!is_int($data['recurrence_interval'] ?? null)) {
+            validationError('Invalid recurrence interval.');
+        }
+
         $recurrenceInterval = filter_var(
             $data['recurrence_interval'] ?? null,
             FILTER_VALIDATE_INT,

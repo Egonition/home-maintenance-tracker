@@ -2,6 +2,11 @@
 
 header('Content-Type: application/json');
 
+header('Cache-Control: no-store');
+require_once __DIR__ . '/../helpers/request.php';
+requireMethod('GET');
+require_once __DIR__ . '/../helpers/auth.php';
+requireAuth();
 require_once __DIR__ . '/../config/database.php';
 
 try {

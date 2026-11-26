@@ -3,15 +3,10 @@
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    http_response_code(405);
+require_once __DIR__ . '/../../helpers/request.php';
 
-    echo json_encode([
-        'error' => 'Method not allowed.'
-    ]);
-
-    exit;
-}
+requireMethod('POST');
+rejectCrossSiteRequest();
 
 require_once __DIR__ . '/../../helpers/auth.php';
 
@@ -20,24 +15,7 @@ $userId = requireAuth();
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../helpers/task_validation.php';
 
-$contentType = strtolower(trim(
-    explode(';', $_SERVER['CONTENT_TYPE'] ?? '')[0]
-));
-
-if ($contentType !== 'application/json') {
-    http_response_code(415);
-
-    echo json_encode([
-        'error' => 'Content type must be application/json.'
-    ]);
-
-    exit;
-}
-
-$data = json_decode(
-    file_get_contents('php://input'),
-    true
-);
+$data = readJsonRequest();
 
 try {
     $task = validateTaskData($data, $pdo);
