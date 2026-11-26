@@ -1,5 +1,8 @@
 <?php
 
+// Return all maintenance tasks owned by the logged-in user.
+
+// Return JSON to the frontend and prevent caching of the response.
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
 
@@ -9,11 +12,13 @@ requireMethod('GET');
 
 require_once __DIR__ . '/../../helpers/auth.php';
 
+// Use the logged-in user ID from the session. POST requests also require a security token.
 $userId = requireAuth();
 
 require_once __DIR__ . '/../../config/database.php';
 
 try {
+    // Include category names and sort tasks by due date. Include archived and completed tasks for the frontend to filter.
     $stmt = $pdo->prepare(
         'SELECT
             t.task_id,
@@ -39,6 +44,7 @@ try {
 
     $tasks = $stmt->fetchAll();
 
+    // Convert database values to the number and boolean types expected by the frontend.
     foreach ($tasks as &$task) {
         $task['task_id'] = (int) $task['task_id'];
         $task['category_id'] = (int) $task['category_id'];
@@ -51,11 +57,13 @@ try {
                 : null;
     }
 
+    // Remove the loop reference to avoid accidentally changing the last task.
     unset($task);
 
     echo json_encode($tasks);
 
 } catch (PDOException $e) {
+    // Log technical details on the server instead of exposing them to the frontend.
     error_log($e->getMessage());
 
     http_response_code(500);

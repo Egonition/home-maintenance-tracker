@@ -1,5 +1,8 @@
 <?php
 
+// Record a maintenance completion and update the task schedule or status.
+
+// Return JSON to the frontend and prevent caching of the response.
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
 
@@ -10,6 +13,7 @@ rejectCrossSiteRequest();
 
 require_once __DIR__ . '/../../helpers/auth.php';
 
+// Use the logged-in user ID from the session. POST requests also require a security token.
 $userId = requireAuth();
 
 require_once __DIR__ . '/../../config/database.php';
@@ -20,6 +24,7 @@ $data = readTaskRequest();
 $taskId = validateTaskId($data);
 
 // Validate completion date
+// Read the completion date and check its format and calendar validity.
 $completedDate = $data['completed_date'] ?? '';
 
 if (
@@ -48,6 +53,7 @@ if ($completedDate > $latestDate) {
 }
 
 // Validate maintenance cost
+// Use zero when no cost is supplied and allow up to two decimal places.
 $cost = $data['cost'] ?? 0;
 
 if (
@@ -59,6 +65,7 @@ if (
     taskError(400, 'Please enter a valid maintenance cost.');
 }
 
+// Format the cost consistently before saving it.
 $cost = number_format((float) $cost, 2, '.', '');
 
 // Validate completion notes
@@ -76,9 +83,11 @@ if (strlen($notes) > 65535) {
 
 try {
     // Begin database transaction
+    // Save the history and task update together, or undo both if either fails.
     $pdo->beginTransaction();
 
     // Retrieve and lock the task
+    // Lock the owned task to prevent overlapping completion requests.
     $stmt = $pdo->prepare(
         'SELECT *
          FROM maintenance_tasks
@@ -129,6 +138,7 @@ try {
 
         $stmt->execute([$taskId]);
 
+        // Require recurring completions to be later than the previous recorded completion.
         $lastCompletedDate = $stmt->fetchColumn();
 
         if (
@@ -168,6 +178,7 @@ try {
 
     if ($task['is_recurring']) {
         // Calculate the next scheduled due date
+        // Advance the existing schedule rather than starting a new schedule from the completion date.
         $nextDueDate = calculateNextDueDate(
             $task['due_date'],
             $completedDate,
@@ -210,6 +221,7 @@ try {
     }
 
     // Save all database changes
+    // Only commit once both the history and task changes have succeeded.
     $pdo->commit();
 
     echo json_encode([
@@ -220,6 +232,7 @@ try {
         'next_due_date' => $nextDueDate
     ]);
 
+// Undo any unfinished changes when the recurrence calculation or database operation fails.
 } catch (InvalidArgumentException $e) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
@@ -232,6 +245,7 @@ try {
         $pdo->rollBack();
     }
 
+    // Log technical details on the server instead of exposing them to the frontend.
     error_log($e->getMessage());
 
     taskError(

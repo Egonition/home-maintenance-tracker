@@ -1,5 +1,8 @@
 <?php
 
+// Check whether the current session still belongs to an existing user.
+
+// Return JSON to the frontend and prevent caching of the response.
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
 
@@ -26,6 +29,7 @@ if (!isset($_SESSION['user_id'])) {
 require_once __DIR__ . '/../../config/database.php';
 
 try {
+    // Look up the current account using the ID stored in the session.
     $stmt = $pdo->prepare(
         'SELECT user_id, first_name, last_name, email
          FROM users
@@ -36,6 +40,7 @@ try {
 
     $user = $stmt->fetch();
 
+    // End the session if the account no longer exists.
     if (!$user) {
         $_SESSION = [];
         session_destroy();
@@ -48,6 +53,7 @@ try {
         exit;
     }
 
+    // Return the user ID as a number for the frontend.
     $user['user_id'] = (int) $user['user_id'];
 
     echo json_encode([
@@ -56,6 +62,7 @@ try {
     ]);
 
 } catch (PDOException $e) {
+    // Log technical details on the server instead of exposing them to the frontend.
     error_log($e->getMessage());
 
     http_response_code(500);

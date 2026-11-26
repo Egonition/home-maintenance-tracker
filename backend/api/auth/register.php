@@ -1,5 +1,8 @@
 <?php
 
+// Validate registration details and create a new user account.
+
+// Return JSON to the frontend and prevent caching of the response.
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
 
@@ -9,6 +12,7 @@ requireMethod('POST');
 rejectCrossSiteRequest();
 
 require_once __DIR__ . '/../../helpers/csrf.php';
+// Check the session security token before accepting registration.
 requireCsrf();
 
 $data = readJsonRequest();
@@ -100,6 +104,7 @@ try {
     }
 
     // Securely hash the password
+    // Store a password hash rather than the original password.
     $passwordHash = password_hash(
         $password,
         PASSWORD_DEFAULT
@@ -119,6 +124,7 @@ try {
         $passwordHash
     ]);
 
+    // Return the new account details without exposing the password hash.
     http_response_code(201);
 
     echo json_encode([
@@ -133,6 +139,7 @@ try {
 
 } catch (PDOException $e) {
     // Handle duplicate email entries
+    // Handle duplicate emails even if another request registered the email after our initial check.
     if (($e->errorInfo[1] ?? null) === 1062) {
         http_response_code(409);
         echo json_encode([
@@ -141,6 +148,7 @@ try {
         exit;
     }
 
+    // Log technical details on the server instead of exposing them to the frontend.
     error_log($e->getMessage());
 
     http_response_code(500);
