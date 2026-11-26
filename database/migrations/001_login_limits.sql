@@ -11,4 +11,5 @@ CREATE TABLE IF NOT EXISTS login_limits (
     window_start BIGINT UNSIGNED NOT NULL,
     -- Make it easier to find old windows during database maintenance.
     INDEX idx_login_limits_window (window_start)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC
+DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

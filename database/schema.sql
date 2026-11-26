@@ -19,14 +19,16 @@ CREATE TABLE users (
     email VARCHAR(255) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-);
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC
+DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Categories shared by all users
 -- Keep one shared list of categories for all accounts.
 CREATE TABLE categories (
     category_id INT AUTO_INCREMENT PRIMARY KEY,
     category_name VARCHAR(100) NOT NULL UNIQUE
-);
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC
+DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Maintenance Tasks
 -- Store the tasks each user creates, including their schedule and status.
@@ -58,7 +60,8 @@ CREATE TABLE maintenance_tasks (
     -- Require the selected category to exist.
     FOREIGN KEY (category_id)
         REFERENCES categories(category_id)
-);
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC
+DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Maintenance History
 -- Record each completed maintenance event, including repeat completions.
@@ -73,7 +76,8 @@ CREATE TABLE maintenance_history (
     -- Link each history entry to its original task.
     FOREIGN KEY (task_id)
         REFERENCES maintenance_tasks(task_id)
-);
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC
+DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Shared maintenance categories
 -- Add the default choices shown in the task form.
@@ -98,4 +102,5 @@ CREATE TABLE IF NOT EXISTS login_limits (
     window_start BIGINT UNSIGNED NOT NULL,
     -- Make it easier to find old windows during database maintenance.
     INDEX idx_login_limits_window (window_start)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC
+DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
