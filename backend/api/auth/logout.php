@@ -3,13 +3,10 @@
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    http_response_code(405);
-    echo json_encode([
-        'error' => 'Method not allowed.'
-    ]);
-    exit;
-}
+require_once __DIR__ . '/../../helpers/request.php';
+
+requireMethod('POST');
+rejectCrossSiteRequest();
 
 require_once __DIR__ . '/../../config/session.php';
 

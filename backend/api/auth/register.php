@@ -1,28 +1,16 @@
 <?php
 
 header('Content-Type: application/json');
+header('Cache-Control: no-store');
+
+require_once __DIR__ . '/../../helpers/request.php';
+
+requireMethod('POST');
+rejectCrossSiteRequest();
+
+$data = readJsonRequest();
 
 require_once __DIR__ . '/../../config/database.php';
-
-// Only allow POST requests
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    http_response_code(405);
-    echo json_encode([
-        'error' => 'Method not allowed.'
-    ]);
-    exit;
-}
-
-// Read the JSON request body
-$data = json_decode(file_get_contents('php://input'), true);
-
-if (!is_array($data)) {
-    http_response_code(400);
-    echo json_encode([
-        'error' => 'Invalid request data.'
-    ]);
-    exit;
-}
 
 // Validate input types
 foreach (['first_name', 'last_name', 'email', 'password'] as $field) {
@@ -80,10 +68,14 @@ if (
 }
 
 // Validate password length
-if (strlen($password) < 8 || strlen($password) > 72) {
+if (
+    strlen($password) < 8 ||
+    strlen($password) > 72 ||
+    strpos($password, "\0") !== false
+) {
     http_response_code(400);
     echo json_encode([
-        'error' => 'Password must be between 8 and 72 bytes.'
+        'error' => 'Password must be between 8 and 72 characters and cannot contain null characters.'
     ]);
     exit;
 }

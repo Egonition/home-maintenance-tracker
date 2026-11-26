@@ -3,16 +3,15 @@
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    http_response_code(405);
-    echo json_encode([
-        'error' => 'Method not allowed.'
-    ]);
-    exit;
-}
+require_once __DIR__ . '/../../helpers/request.php';
 
-require_once __DIR__ . '/../../config/database.php';
+requireMethod('POST');
+rejectCrossSiteRequest();
+
+$data = readJsonRequest();
+
 require_once __DIR__ . '/../../config/session.php';
+require_once __DIR__ . '/../../config/database.php';
 
 // Read request data
 $data = json_decode(
@@ -36,10 +35,16 @@ if (
 $email = strtolower(trim($data['email']));
 $password = $data['password'];
 
-if ($email === '' || $password === '') {
+if (
+    !filter_var($email, FILTER_VALIDATE_EMAIL) ||
+    strlen($email) > 255 ||
+    $password === '' ||
+    strlen($password) > 72 ||
+    strpos($password, "\0") !== false
+) {
     http_response_code(400);
     echo json_encode([
-        'error' => 'Email and password are required.'
+        'error' => 'Invalid email or password.'
     ]);
     exit;
 }
@@ -77,6 +82,8 @@ try {
 
     $_SESSION = [];
     $_SESSION['user_id'] = (int) $user['user_id'];
+    $_SESSION['created_at'] = time();
+    $_SESSION['last_activity'] = time();
 
     echo json_encode([
         'message' => 'Login successful.',

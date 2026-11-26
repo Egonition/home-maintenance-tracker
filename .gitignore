@@ -1,3 +1,11 @@
+# Private application configuration
+/backend/config/app.local.php
+/backend/config/database.local.php
+
+# Dependencies and build output
+/frontend/node_modules/
+/frontend/dist/
+
 # Node.js dependencies
 node_modules/
 
