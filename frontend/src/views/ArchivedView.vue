@@ -98,6 +98,7 @@ function formatDate(date) {
   margin-bottom: 8px;
 }
 
+/* Style the container around archived tasks. */
 .archive-card {
   background: white;
   border: 1px solid var(--border);
@@ -106,6 +107,7 @@ function formatDate(date) {
   overflow: hidden;
 }
 
+/* Allow wide tables to scroll without widening the page. */
 .table-container {
   overflow-x: auto;
 }
@@ -155,6 +157,7 @@ th {
   cursor: pointer;
 }
 
+/* Make unavailable buttons look inactive. */
 button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
@@ -162,6 +165,8 @@ button:disabled {
 
 .archive-card { border-radius: var(--radius); box-shadow: var(--shadow); }
 
+/* Adjust the layout for tablets and smaller screens. */
 @media (max-width: 1023px) { table { min-width: 600px; } }
+/* Adjust the layout for smaller screens. */
 @media (max-width: 767px) { th, td { padding: 12px; } td { overflow-wrap: anywhere; } .retry-button { min-height: 44px; } .restore-button { min-height: 44px; } }
 </style>

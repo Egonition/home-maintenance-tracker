@@ -233,6 +233,7 @@ async function submitForm() {
 </template>
 
 <style scoped>
+/* Center the login and registration area and limit its width. */
 .auth-page {
   max-width: 440px;
   margin: 40px auto;
@@ -254,6 +255,7 @@ async function submitForm() {
   color: var(--muted);
 }
 
+/* Style the card containing the authentication form. */
 .auth-card {
   background: white;
   border: 1px solid var(--border);
@@ -262,6 +264,7 @@ async function submitForm() {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
+/* Arrange the login and registration tabs. */
 .auth-tabs {
   display: flex;
   background: var(--surface-muted);
@@ -293,6 +296,7 @@ async function submitForm() {
   font-size: 22px;
 }
 
+/* Space the form fields and labels. */
 .form-group {
   margin-bottom: 18px;
 }
@@ -337,6 +341,7 @@ async function submitForm() {
   background: var(--primary-hover);
 }
 
+/* Make unavailable buttons look inactive. */
 button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
@@ -365,6 +370,7 @@ button:disabled {
   font-size: 14px;
 }
 
+/* Highlight errors so users can easily notice them. */
 .error-message {
   background: #fee2e2;
   color: #991b1b;
@@ -377,6 +383,7 @@ button:disabled {
 
 .auth-page { max-width: 480px; } .auth-card { border-radius: var(--radius); box-shadow: var(--shadow); padding: 32px; } .auth-card h2 { margin-top: 0; } .auth-tabs button.active { color: var(--primary); } .auth-heading h1 { letter-spacing: -.035em; } @media (max-width: 480px) { .auth-page { padding: 0; margin: 16px auto; } .auth-card { padding: 20px; } }
 
+/* Adjust the layout for smaller screens. */
 @media (max-width: 767px) {
   .auth-page { padding: 0; margin: 16px auto; }
   .auth-card { padding: 20px 16px; }

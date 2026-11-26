@@ -99,11 +99,13 @@ async function handleLogout() {
 </template>
 
 <style scoped>
+/* Set the navigation bar background and border. */
 .navigation {
   background: var(--primary);
   color: white;
 }
 
+/* Arrange the brand, page links and account controls. */
 .nav-container {
   max-width: 1200px;
   margin: 0 auto;
@@ -114,6 +116,7 @@ async function handleLogout() {
   gap: 20px;
 }
 
+/* Style the application name. */
 .brand {
   color: white;
   font-size: 18px;
@@ -121,6 +124,7 @@ async function handleLogout() {
   text-decoration: none;
 }
 
+/* Arrange the navigation links. */
 .nav-links {
   display: flex;
   align-items: center;
@@ -140,6 +144,7 @@ async function handleLogout() {
   text-underline-offset: 6px;
 }
 
+/* Group the user name and logout button. */
 .account-section {
   display: flex;
   align-items: center;
@@ -171,6 +176,7 @@ async function handleLogout() {
   cursor: not-allowed;
 }
 
+/* Adjust the layout for smaller screens. */
 @media (max-width: 900px) {
   .nav-container {
     flex-direction: column;
@@ -189,8 +195,10 @@ async function handleLogout() {
 
 .navigation { background: #1e293b; border-bottom: 1px solid #334155; } .brand { font-weight: 700; letter-spacing: -.025em; } .nav-links { gap: 8px; } .nav-links a { color: #e2e8f0; padding: 9px 11px; border-radius: 7px; } .nav-links a:hover { background: #334155; } .nav-links a.router-link-active { background: #334155; color: #bfdbfe; text-decoration: none; } .user-name { color: #e2e8f0; }
 
+/* Hide the mobile menu button on larger screens. */
 .menu-toggle { display: none; }
 .brand, .user-name { overflow-wrap: anywhere; min-width: 0; }
+/* Adjust the layout for smaller screens. */
 @media (max-width: 767px) {
   .nav-container { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 12px; gap: 12px; }
   .brand { font-size: 16px; }

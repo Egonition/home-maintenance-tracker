@@ -126,6 +126,7 @@ function formatCost(cost) {
   margin-bottom: 8px;
 }
 
+/* Style the container around maintenance history. */
 .history-card {
   background: white;
   border: 1px solid var(--border);
@@ -133,6 +134,7 @@ function formatCost(cost) {
   overflow: hidden;
 }
 
+/* Arrange the history search controls. */
 .history-toolbar {
   padding: 20px;
   border-bottom: 1px solid var(--border);
@@ -146,6 +148,7 @@ function formatCost(cost) {
   border-radius: 8px;
 }
 
+/* Allow wide tables to scroll without widening the page. */
 .table-container {
   overflow-x: auto;
 }
@@ -183,6 +186,7 @@ th {
   cursor: pointer;
 }
 
+/* Make unavailable buttons look inactive. */
 button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
@@ -190,6 +194,8 @@ button:disabled {
 
 .history-card { border-radius: var(--radius); box-shadow: var(--shadow); } .history-toolbar { background: var(--surface); } td:last-child { overflow-wrap: anywhere; }
 
+/* Adjust the layout for tablets and smaller screens. */
 @media (max-width: 1023px) { table { min-width: 640px; } }
+/* Adjust the layout for smaller screens. */
 @media (max-width: 767px) { th, td { padding: 12px; } td { overflow-wrap: anywhere; } .retry-button { min-height: 44px; } .history-toolbar { padding: 14px; } .history-toolbar input { max-width: none; font-size: 16px; } }
 </style>

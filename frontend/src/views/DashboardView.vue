@@ -447,6 +447,7 @@ async function handleArchiveTask(task) {
   background: var(--primary-hover);
 }
 
+/* Arrange the dashboard summary cards in columns. */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -454,6 +455,7 @@ async function handleArchiveTask(task) {
   margin-bottom: 30px;
 }
 
+/* Style the cards that show maintenance totals. */
 .stat-card {
   background: white;
   padding: 24px;
@@ -501,6 +503,7 @@ async function handleArchiveTask(task) {
   font-size: 20px;
 }
 
+/* Allow wide tables to scroll without widening the page. */
 .table-container {
   overflow-x: auto;
 }
@@ -550,6 +553,7 @@ td {
   padding: 30px;
 }
 
+/* Adjust the layout for smaller screens. */
 @media (max-width: 700px) {
   .dashboard-header {
     flex-direction: column;
@@ -579,6 +583,7 @@ td {
   background: #15803d;
 }
 
+/* Cover the page behind the completion form. */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -590,6 +595,7 @@ td {
   z-index: 1000;
 }
 
+/* Style the completion dialog and limit its size. */
 .completion-modal {
   background: white;
   width: 100%;
@@ -608,6 +614,7 @@ td {
   margin-bottom: 24px;
 }
 
+/* Space the fields in the completion form. */
 .modal-field {
   margin-bottom: 18px;
 }
@@ -626,6 +633,7 @@ td {
   border-radius: 8px;
 }
 
+/* Arrange the completion and cancel buttons. */
 .modal-actions {
   display: flex;
   justify-content: flex-end;
@@ -656,6 +664,7 @@ td {
 }
 
 
+/* Keep task buttons inside their table cell. */
 .task-actions {
   display: flex;
   align-items: center;
@@ -701,6 +710,7 @@ td {
   box-sizing: border-box;
 }
 
+/* Make unavailable buttons look inactive. */
 button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
@@ -709,9 +719,13 @@ button:disabled {
 .stat-card, .tasks-section { box-shadow: var(--shadow); border-radius: var(--radius); } .stat-card { border-top: 3px solid var(--primary); } .stat-card:nth-child(2) { border-top-color: #dc2626; } .stat-card:nth-child(3) { border-top-color: #15803d; } .stat-card h3 { font-size: 14px; font-weight: 600; } .stat-number { font-size: 38px; letter-spacing: -.04em; } .stat-number.completed { color: #15803d; } .complete-button { background: #15803d; } .complete-button:hover { background: #166534; } .edit-button { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; } .edit-button:hover { background: #dbeafe; } .task-actions { display: table-cell; } .task-actions > * { display: inline-block; margin: 3px 4px 3px 0; vertical-align: middle; } .completion-modal { border-radius: var(--radius); box-shadow: 0 20px 60px #0f172a40; } .modal-overlay { background: #0f172a99; } .modal-field textarea { resize: vertical; } .save-completion-button:hover { background: var(--primary-hover); } .error-message button { margin-left: 10px; }
 
 .stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* Allow long task names to wrap. */
 .task-table td:first-child { overflow-wrap: anywhere; }
+/* Adjust the layout for tablet-sized screens. */
 @media (min-width: 768px) and (max-width: 1023px) { .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Adjust the layout for tablets and smaller screens. */
 @media (max-width: 1023px) { .task-table { min-width: 720px; } }
+/* Adjust the layout for smaller screens. */
 @media (max-width: 767px) {
   .dashboard-header { flex-direction: column; align-items: stretch; gap: 14px; margin-bottom: 20px; }
   .add-button { text-align: center; min-height: 44px; }

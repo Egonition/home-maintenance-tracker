@@ -465,6 +465,7 @@ async function saveTask() {
   margin-bottom: 8px;
 }
 
+/* Style the container around the task form. */
 .task-form {
   background: white;
   padding: 30px;
@@ -472,6 +473,7 @@ async function saveTask() {
   border-radius: 10px;
 }
 
+/* Space the form fields and labels. */
 .form-group {
   margin-bottom: 22px;
 }
@@ -499,6 +501,7 @@ async function saveTask() {
   resize: vertical;
 }
 
+/* Group the settings for tasks that repeat. */
 .recurring-section {
   padding: 20px;
   background: var(--surface-muted);
@@ -517,6 +520,7 @@ async function saveTask() {
   margin-top: 20px;
 }
 
+/* Arrange the repeat interval and unit fields. */
 .recurring-inputs {
   display: grid;
   grid-template-columns: 130px 1fr;
@@ -536,6 +540,7 @@ async function saveTask() {
   box-sizing: border-box;
 }
 
+/* Arrange the save and cancel controls. */
 .form-actions {
   display: flex;
   justify-content: flex-end;
@@ -566,6 +571,7 @@ async function saveTask() {
   background: var(--primary-hover);
 }
 
+/* Highlight errors so users can easily notice them. */
 .error-message {
   background: #fee2e2;
   color: #991b1b;
@@ -574,6 +580,7 @@ async function saveTask() {
   margin-bottom: 20px;
 }
 
+/* Adjust the layout for smaller screens. */
 @media (max-width: 600px) {
   .task-form {
     padding: 20px;
@@ -586,6 +593,7 @@ async function saveTask() {
 
 .task-form { border-radius: var(--radius); box-shadow: var(--shadow); } .form-group label { font-size: 14px; color: var(--secondary-text); } .recurring-section { border: 1px solid var(--border); } .checkbox-label input { accent-color: var(--primary); width: 18px; height: 18px; } .recurring-inputs .form-group { margin-bottom: 0; } .cancel-button { background: var(--surface-muted); border: 1px solid var(--border); } .cancel-button:hover { background: var(--border); } .form-actions { flex-wrap: wrap; }
 
+/* Adjust the layout for smaller screens. */
 @media (max-width: 767px) {
   .task-form { padding: 16px; }
   .recurring-section { padding: 14px; }

@@ -50,6 +50,7 @@ watch([isAuthenticated, authLoading, authError, () => route.fullPath], () => {
 </template>
 
 <style scoped>
+/* Set the maximum page width and spacing around the content. */
 .main-content {
   max-width: 1200px;
   margin: 0 auto;
@@ -60,6 +61,7 @@ watch([isAuthenticated, authLoading, authError, () => route.fullPath], () => {
   font-size: 16px;
   color: var(--muted);
 }
+/* Style session errors and retry notices. */
 .session-notice {
   text-align: center;
   padding: 16px;
@@ -80,6 +82,8 @@ watch([isAuthenticated, authLoading, authError, () => route.fullPath], () => {
 
 .session-notice { border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow); } .session-notice p { margin: 0; }
 
+/* Adjust the layout for tablets and smaller screens. */
 @media (max-width: 1023px) { .main-content { padding: 24px 20px; } }
+/* Adjust the layout for smaller screens. */
 @media (max-width: 767px) { .main-content { padding: 20px 12px; } .session-notice button { min-height: 44px; } }
 </style>
