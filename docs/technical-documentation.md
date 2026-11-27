@@ -1,506 +1,291 @@
+# Home Maintenance Tracker – Technical Documentation
 
-# Home Maintenance Tracker - Technical Documentation
+This document explains how the Home Maintenance Tracker was developed, how its different parts work together, and how application information is managed.
 
-## 1. Introduction
+## 1. Application Architecture
 
-The Home Maintenance Tracker is a full-stack web application developed to help homeowners manage maintenance tasks, recurring maintenance schedules, and completed maintenance records.
+The application consists of three main parts:
 
-This document explains the application's architecture, database structure, backend API, frontend organization, security implementation, and core application logic.
+| Component | Technology | Purpose |
+| --- | --- | --- |
+| Frontend | Vue.js, JavaScript, HTML, CSS | Displays the application and allows users to interact with it |
+| Backend | PHP | Processes requests, manages accounts, and handles maintenance operations |
+| Database | MySQL / MariaDB | Stores user accounts, maintenance tasks, and maintenance history |
 
-## 2. Application Architecture
+Separating these parts makes the application easier to maintain and update.
 
-The application follows a three-tier architecture that separates the user interface, application logic, and data storage.
+## 2. How the Application Works
 
-### Presentation Layer
+The frontend communicates with the backend through an API using HTTP requests and JSON.
 
-The presentation layer is developed using Vue.js 3, JavaScript, HTML, and CSS.
+For example, when a user creates a maintenance task:
 
-Responsibilities include:
+1. The user enters the task information.
+2. The frontend sends the information to the backend.
+3. The backend checks that the user is logged in and that the information is valid.
+4. The task is saved to the database.
+5. The backend returns a response.
+6. The frontend updates the dashboard.
 
-- Displaying the user interface
-- Handling user input
-- Providing client-side form validation
-- Managing application navigation
-- Displaying maintenance records
-- Communicating with the backend API
-- Providing responsive layouts
+This process is also used when editing, completing, archiving, and restoring maintenance tasks.
 
-### Application Layer
+## 3. Frontend Organization
 
-The application layer is developed using PHP.
+The frontend was developed using Vue.js. The application is divided into separate pages and reusable files.
 
-Responsibilities include:
+### Application Pages
 
-- Processing API requests
-- Authenticating users
-- Managing user sessions
-- Validating submitted information
-- Enforcing account-level permissions
-- Processing maintenance operations
-- Calculating recurring maintenance dates
-- Communicating with the database
-
-### Data Layer
-
-The data layer uses MySQL in production and MariaDB in the local development environment.
-
-Responsibilities include:
-
-- Storing user accounts
-- Storing maintenance categories
-- Storing maintenance tasks
-- Maintaining completion history
-- Storing login rate-limit information
-- Enforcing database relationships
-
-## 3. Application Data Flow
-
-The frontend communicates with the backend using HTTP requests and JSON.
-
-A typical request follows this process:
-
-1. The user performs an action through the Vue interface.
-2. The frontend validates the submitted information.
-3. The frontend sends an API request to the PHP backend.
-4. The backend verifies the user's session and permissions.
-5. The backend validates the request information.
-6. The backend executes a prepared SQL statement.
-7. The database returns the requested information or saves the changes.
-8. The backend returns a JSON response.
-9. The frontend updates the user interface.
-
-## 4. Frontend Organization
-
-The frontend is organized into separate components, views, composables, services, and routing files.
-
-### Views
-
-| File | Responsibility |
+| File | Purpose |
 | --- | --- |
-| LoginView.vue | User registration and login |
-| DashboardView.vue | Maintenance overview and task management |
-| TaskView.vue | Creating and editing maintenance tasks |
-| HistoryView.vue | Viewing and searching maintenance history |
-| ArchivedView.vue | Viewing and restoring archived tasks |
+| LoginView.vue | Account registration and login |
+| DashboardView.vue | Displays maintenance tasks and statistics |
+| TaskView.vue | Creates and edits maintenance tasks |
+| HistoryView.vue | Displays and searches completed maintenance records |
+| ArchivedView.vue | Displays and restores archived tasks |
 
-### Components
+### Supporting Files
 
-| File | Responsibility |
+| File | Purpose |
 | --- | --- |
+| App.vue | Main application layout |
 | AppNavigation.vue | Desktop and mobile navigation |
-| App.vue | Main application layout and authentication state |
+| useAuth.js | Manages login information and user sessions |
+| useMaintenanceApi.js | Manages maintenance tasks and history |
+| api.js | Handles communication with the backend |
+| router/index.js | Controls navigation between pages |
 
-### Composables
+Vue Router also prevents users from accessing protected pages without logging in.
 
-| File | Responsibility |
+## 4. Backend Organization
+
+The PHP backend is divided into three main directories.
+
+| Directory | Purpose |
 | --- | --- |
-| useAuth.js | Authentication and session state management |
-| useMaintenanceApi.js | Maintenance task and history state management |
+| api/ | Processes requests from the frontend |
+| config/ | Manages application settings, database connections, and sessions |
+| helpers/ | Contains reusable functions used throughout the backend |
 
-### Services
+The helper files handle common operations such as checking user permissions, validating information, limiting login attempts, and calculating recurring maintenance dates.
 
-The api.js service provides a centralized method for communicating with the PHP backend.
+Private database information is stored in `app.local.php`, which is excluded from GitHub.
 
-Its responsibilities include:
+## 5. Database Design
 
-- Sending HTTP requests
-- Processing JSON responses
-- Retrieving CSRF tokens
-- Handling authentication failures
-- Handling server and network errors
+The application uses five database tables.
 
-### Routing
-
-Vue Router manages navigation between application views.
-
-Protected routes require an authenticated user. Unauthenticated users attempting to access protected pages are redirected to the login page.
-
-## 5. Backend Organization
-
-The PHP backend is separated into API endpoints, configuration files, and reusable helper functions.
-
-### API Directory
-
-Contains the endpoints responsible for processing frontend requests.
-
-### Configuration Directory
-
-| File | Responsibility |
+| Table | Information Stored |
 | --- | --- |
-| app.php | Loads application configuration |
-| app.example.php | Provides an example configuration |
-| app.local.php | Stores environment-specific configuration |
-| database.php | Establishes the database connection |
-| session.php | Configures and manages PHP sessions |
+| users | Names, email addresses, passwords stored as hashes, and account creation dates |
+| categories | Available maintenance categories |
+| maintenance_tasks | Task names, descriptions, due dates, categories, status, and recurring schedules |
+| maintenance_history | Completion dates, maintenance costs, and notes |
+| login_limits | Information used to limit unsuccessful login attempts |
 
-The app.local.php file contains private configuration information and is excluded from version control.
+### Database Relationships
 
-### Helper Directory
+- A user can have multiple maintenance tasks.
+- A category can be assigned to multiple maintenance tasks.
+- A maintenance task can have multiple completion records.
 
-| File | Responsibility |
-| --- | --- |
-| auth.php | Authentication and authorization |
-| csrf.php | CSRF token generation and validation |
-| rate_limit.php | Login rate limiting |
-| recurrence.php | Recurring maintenance calculations |
-| request.php | HTTP request validation and error responses |
-| task_helpers.php | Shared maintenance task operations |
-| task_validation.php | Maintenance task input validation |
+The database uses foreign keys to maintain these relationships.
 
-Reusable helper functions reduce duplicate code and improve maintainability.
+All tables use InnoDB, which helps maintain consistent database records and allows related changes to be saved together.
 
-## 6. Database Design
+The complete database structure is available in `database/schema.sql`.
 
-The application uses a relational database consisting of five tables.
+## 6. API Documentation
 
-### users
+The API allows the frontend to communicate with the backend. Each endpoint is responsible for a specific application operation.
 
-Stores registered user accounts.
+GET requests are used to retrieve information, while POST requests are used to submit information or make changes.
 
-| Column | Purpose |
-| --- | --- |
-| user_id | Unique user identifier |
-| first_name | User's first name |
-| last_name | User's last name |
-| email | Unique email address |
-| password_hash | Hashed account password |
-| created_at | Account creation timestamp |
-
-### categories
-
-Stores the available maintenance categories.
-
-| Column | Purpose |
-| --- | --- |
-| category_id | Unique category identifier |
-| category_name | Maintenance category name |
-
-### maintenance_tasks
-
-Stores maintenance tasks belonging to individual users.
-
-| Column | Purpose |
-| --- | --- |
-| task_id | Unique task identifier |
-| user_id | Owner of the maintenance task |
-| category_id | Assigned maintenance category |
-| task_name | Name of the maintenance task |
-| description | Additional task information |
-| due_date | Scheduled maintenance date |
-| status | Current completion status |
-| is_recurring | Indicates whether the task repeats |
-| recurrence_interval | Number of recurrence units |
-| recurrence_unit | Days, weeks, months, or years |
-| is_archived | Indicates whether the task is archived |
-| created_at | Task creation timestamp |
-
-### maintenance_history
-
-Stores individual maintenance completion events.
-
-| Column | Purpose |
-| --- | --- |
-| history_id | Unique history identifier |
-| task_id | Associated maintenance task |
-| completed_date | Date maintenance was completed |
-| cost | Recorded maintenance expense |
-| notes | Additional completion information |
-
-### login_limits
-
-Stores information used to enforce login rate limits.
-
-| Column | Purpose |
-| --- | --- |
-| limit_key | Hashed rate-limit identifier |
-| failures | Number of failed login attempts |
-| window_start | Beginning of the rate-limit window |
-
-## 7. Database Relationships
-
-The database uses the following relationships:
-
-- One user can have multiple maintenance tasks.
-- One category can be assigned to multiple maintenance tasks.
-- One maintenance task can have multiple maintenance history records.
-
-Foreign keys maintain relationships between the primary application tables.
-
-The InnoDB storage engine provides transaction support and foreign key enforcement.
-
-The login_limits table operates independently of the maintenance tables.
-
-## 8. API Endpoints
-
-All application API endpoints are located under the /api directory.
-
-### Authentication Endpoints
+### Account Management
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
-| POST | /api/auth/register.php | Register a new account |
-| POST | /api/auth/login.php | Authenticate a user |
-| POST | /api/auth/logout.php | End the current session |
-| GET | /api/auth/session.php | Retrieve current session information |
-| GET | /api/auth/csrf.php | Retrieve a CSRF token |
+| POST | /api/auth/register.php | Create an account |
+| POST | /api/auth/login.php | Log into an account |
+| POST | /api/auth/logout.php | Log out of an account |
+| GET | /api/auth/session.php | Check whether a user is logged in |
+| GET | /api/auth/csrf.php | Retrieve a security token |
 
-### Maintenance Endpoints
+### Maintenance Tasks
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
-| GET | /api/tasks/list.php | Retrieve user maintenance tasks |
+| GET | /api/tasks/list.php | Retrieve maintenance tasks |
 | POST | /api/tasks/create.php | Create a maintenance task |
-| POST | /api/tasks/update.php | Update an existing task |
+| POST | /api/tasks/update.php | Edit a maintenance task |
 | POST | /api/tasks/complete.php | Complete a maintenance task |
 | POST | /api/tasks/archive.php | Archive a maintenance task |
 | POST | /api/tasks/restore.php | Restore an archived task |
 
-### Additional Endpoints
+### Categories and History
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
 | GET | /api/categories.php | Retrieve maintenance categories |
 | GET | /api/history/list.php | Retrieve maintenance history |
 
-Maintenance and history endpoints require an authenticated user.
+Users must be logged in to access maintenance tasks and history.
 
-### HTTP Status Codes
+### Response Codes
 
-| Status Code | Description |
+The backend returns response codes to indicate whether a request was successful or if a problem occurred.
+
+| Code | Meaning |
 | --- | --- |
-| 200 | Successful request |
-| 201 | Resource created successfully |
-| 400 | Invalid request information |
-| 401 | Authentication required or invalid credentials |
-| 403 | Request forbidden |
-| 404 | Resource not found |
-| 405 | HTTP method not allowed |
-| 409 | Resource or application state conflict |
-| 415 | Unsupported request content type |
+| 200 | Request successful |
+| 201 | Information created successfully |
+| 400 | Invalid information submitted |
+| 401 | Login required or incorrect login information |
+| 403 | Access denied |
+| 404 | Requested information not found |
+| 405 | Request method not allowed |
+| 409 | Request conflicts with existing information or status |
+| 415 | Unsupported request format |
 | 429 | Too many login attempts |
-| 500 | Internal server error |
+| 500 | Server error |
 
-## 9. Authentication and Security
+## 7. Application Security
 
-### Password Security
+Several security measures were implemented to protect user accounts and maintenance information.
 
-Passwords are hashed using PHP's password_hash function before being stored in the database.
-
-During login, password_verify is used to compare the submitted password against the stored password hash.
-
-Plaintext passwords are not stored in the database.
+| Security Feature | Purpose |
+| --- | --- |
+| Password hashing | Prevents passwords from being stored as plain text |
+| User sessions | Keeps users logged in and identifies their accounts |
+| Account permissions | Prevents users from accessing another user's maintenance records |
+| Prepared SQL statements | Helps prevent harmful database commands from being submitted |
+| Input validation | Checks information before it is processed or saved |
+| CSRF protection | Helps prevent unauthorized requests from other websites |
+| Login rate limiting | Temporarily restricts repeated unsuccessful login attempts |
+| HTTPS | Encrypts information sent between the browser and server |
+| Private configuration files | Prevents visitors from accessing database credentials |
 
 ### Session Management
 
-PHP sessions are used to maintain authentication.
+Users are required to log in again after 30 minutes of inactivity. Sessions also have a maximum lifetime of 24 hours.
 
-The application regenerates the session identifier after successful login to reduce session fixation risks.
+Production session cookies use the Secure, HttpOnly, and SameSite=Lax settings for additional protection.
 
-Production session cookies use the following settings:
+### Login Restrictions
 
-- HttpOnly
-- Secure
-- SameSite=Lax
-
-Sessions have a 30-minute inactivity timeout and a 24-hour maximum lifetime.
-
-### Account Isolation
-
-Maintenance records are associated with a specific user identifier.
-
-The backend verifies task ownership before allowing users to access or modify maintenance records.
-
-The authenticated user identifier is obtained from the server-side session rather than trusting a user identifier submitted by the frontend.
-
-### SQL Injection Protection
-
-Database queries use PDO prepared statements and parameter binding.
-
-This separates SQL instructions from user-submitted values.
-
-### CSRF Protection
-
-The application uses session-based CSRF tokens to protect state-changing requests.
-
-The frontend retrieves a token and includes it in the X-CSRF-Token request header.
-
-The backend rejects protected requests containing missing or invalid tokens.
-
-### Login Rate Limiting
-
-The application limits failed login attempts using database-backed rate limiting.
-
-The configured limits are:
+The application limits unsuccessful login attempts to:
 
 - Five failed attempts per account within 15 minutes.
 - Thirty failed attempts per IP address within 15 minutes.
 
-The rate limiter stores hashed identifiers instead of directly storing submitted email addresses or IP addresses.
+These restrictions help prevent repeated attempts to guess account passwords.
 
-### Input Validation
+### Information Validation
 
-The backend validates submitted information independently of the frontend.
+Both the frontend and backend check submitted information. This includes required fields, email addresses, passwords, maintenance dates, recurring schedules, and maintenance costs.
 
-Validation includes:
+The backend also checks that users have permission to access or modify the requested maintenance task.
 
-- Required fields
-- Maximum field lengths
-- Email formatting
-- Password requirements
-- Valid category identifiers
-- Valid maintenance dates
-- Valid recurrence intervals
-- Non-negative maintenance costs
-- Valid task ownership
+## 8. Maintenance Task Logic
 
-### Production Security
+### Creating and Editing Tasks
 
-The production environment uses additional security measures:
+New tasks are assigned to the account that created them and are marked as pending.
 
-- HTTPS enforcement
-- HTTP security headers
-- Disabled directory browsing
-- Private configuration files outside the public web directory
-- Restricted database user permissions
-- Disabled public PHP error display
-- Private server error logging
+Users can update task information, including the name, category, description, due date, and recurring schedule.
 
-## 10. Maintenance Task Logic
+Archived tasks must be restored before they can be edited.
 
-### Task Creation
+### Completing Tasks
 
-New maintenance tasks are associated with the authenticated user and assigned a pending status.
+When a maintenance task is completed, the application saves the completion date, cost, and notes to the maintenance history.
 
-Tasks can include a category, description, due date, and optional recurrence settings.
+A non-recurring task is marked as completed.
 
-### Task Editing
+A recurring task remains active, and its next due date is calculated automatically.
 
-Users can modify existing maintenance task information.
+The history record and task changes are saved together. If either operation fails, the changes are reversed to prevent incomplete records.
 
-The backend verifies task ownership and prevents archived tasks from being edited until they are restored.
+### Recurring Maintenance
 
-### Non-Recurring Task Completion
+Recurring tasks can repeat after a specified number of days, weeks, months, or years.
 
-When a non-recurring task is completed:
+The next due date is calculated using the existing maintenance schedule rather than the date the task was completed.
 
-1. The backend validates the completion information.
-2. A maintenance history record is created.
-3. The task status is changed to completed.
-4. The database transaction is committed.
+For example, a task due on December 1 that repeats every three months will normally have its next due date set to March 1.
 
-### Recurring Task Completion
-
-When a recurring task is completed:
-
-1. The backend validates the completion information.
-2. A maintenance history record is created.
-3. The next maintenance due date is calculated.
-4. The task remains pending.
-5. The database transaction is committed.
-
-The next due date is calculated using the existing maintenance schedule rather than simply adding the recurrence interval to the completion date.
-
-If maintenance is overdue by multiple recurrence intervals, the schedule advances until the next due date occurs after the completion date.
-
-Monthly and yearly recurrence calculations account for months with different numbers of days.
-
-### Database Transactions
-
-Maintenance completion uses a database transaction to ensure that the history record and task update are processed together.
-
-If an operation fails, the transaction is rolled back to prevent incomplete maintenance records.
-
-Row-level locking is used during task completion to reduce conflicting updates.
+If several scheduled dates have already passed, the application advances the schedule until the next due date is after the completion date.
 
 ### Archiving and Restoring
 
-Archiving changes the task's is_archived value instead of permanently deleting the record.
+Archiving removes a task from the active maintenance list without permanently deleting it.
 
-Archived tasks are excluded from active maintenance lists but remain available on the Archived page.
+Restoring a task makes it available again while preserving its previous status and maintenance history.
 
-Restoring a task makes it available again while preserving its existing status and maintenance history.
+## 9. Dashboard Calculations
 
-## 11. Dashboard Calculations
+The dashboard displays three maintenance statistics.
 
-The dashboard provides three primary maintenance statistics.
+| Statistic | How It Is Calculated |
+| --- | --- |
+| Upcoming Maintenance | Pending tasks that are due today or in the future |
+| Overdue Maintenance | Pending tasks that have passed their due date |
+| Completed Maintenance | Total number of recorded maintenance completions |
 
-### Upcoming Maintenance
+Archived tasks are excluded from upcoming and overdue maintenance counts.
 
-Pending, non-archived tasks with a due date on or after the current date.
+Recurring tasks can contribute multiple completed maintenance records over time.
 
-### Overdue Maintenance
+## 10. Error Handling
 
-Pending, non-archived tasks with a due date before the current date.
+The application displays messages when a request cannot be completed.
 
-### Completed Maintenance
+Common situations include:
 
-The number of recorded maintenance completion events.
+- Incorrect login information
+- Missing or invalid form information
+- Expired login sessions
+- Database connection problems
+- Temporary server connection problems
 
-Recurring tasks can contribute multiple completed maintenance events over time.
+Unexpected server errors are recorded in private log files instead of displaying sensitive technical information to users.
 
-## 12. Error Handling
+A temporary connection problem does not automatically log the user out.
 
-The application includes frontend and backend error handling.
+## 11. Responsive Design
 
-Backend errors are returned using JSON responses and appropriate HTTP status codes.
+The application was designed to work on computers, tablets, and mobile devices.
 
-The frontend displays user-friendly error messages when requests fail.
+| Device | Screen Width |
+| --- | --- |
+| Mobile | Below 768 pixels |
+| Tablet | 768–1023 pixels |
+| Desktop | 1024 pixels and above |
 
-Unexpected database and server errors are logged without intentionally exposing private configuration information to users.
+The layout adjusts based on the available screen space. Smaller devices use a collapsible navigation menu, adjustable forms, and horizontally scrollable maintenance tables.
 
-The frontend also handles expired sessions and temporary server connectivity issues.
+## 12. Production Environment
 
-## 13. Responsive Design
+The application is hosted through TotalChoice Hosting using Apache, PHP, and MySQL.
 
-The application uses CSS media queries to support different screen sizes.
+The Vue frontend is built into files that can be displayed by the web server. The PHP backend processes requests and communicates with the database.
 
-The primary layout breakpoints are:
+Private configuration files, helper files, and server logs are stored outside the public website directory.
 
-- Mobile: Below 768 pixels
-- Tablet: 768 to 1023 pixels
-- Desktop: 1024 pixels and above
+A PowerShell script is included to prepare the public and private files for deployment.
 
-Responsive design features include:
+Additional setup information is available in the [Installation and Deployment Guide](installation-deployment.md).
 
-- Flexible dashboard cards
-- Collapsible mobile navigation
-- Responsive form layouts
-- Horizontally scrollable maintenance tables
-- Mobile-friendly action buttons
+## 13. Current Limitations
 
-## 14. Production Architecture
+The current version has several limitations that could be addressed in future development:
 
-The application is hosted using shared web hosting with Apache, PHP, and MySQL.
-
-The Vue frontend is compiled into static production assets.
-
-Apache serves the frontend and routes application navigation requests to the Vue entry point.
-
-PHP API requests are processed separately from frontend routing.
-
-Private configuration files, backend helpers, and application logs are stored outside the public web directory.
-
-A PowerShell script automates the frontend build and creates separate public and private deployment packages.
-
-## 15. Technical Limitations
-
-The current application has several limitations:
-
-- Maintenance reminders are displayed through the dashboard rather than email notifications.
-- Maintenance categories are predefined.
+- Maintenance reminders are displayed on the dashboard rather than sent through notifications.
+- Users cannot create custom maintenance categories.
 - Image and receipt attachments are not supported.
-- Password recovery is not implemented.
-- Changes made on another device require a refresh or another data-loading operation.
-- Historical task names and categories reflect the current task information.
+- Automated password recovery is not available.
+- Changes made on another device may require refreshing the page.
+- Maintenance history displays the current task name and category rather than the original information.
+- Monthly recurring dates may shift when adjusted for shorter months.
 - Testing is primarily performed manually.
-- Monthly recurrence dates can shift after being adjusted for shorter months.
 
-These limitations provide opportunities for future development without preventing the application from meeting its core maintenance management objectives.
-
-## 16. Conclusion
-
-The Home Maintenance Tracker demonstrates the implementation of a complete database-driven web application using Vue.js, PHP, and MySQL.
-
-Separating the frontend, backend, and database improves maintainability and allows each part of the application to perform its own responsibilities.
-
-The project incorporates authentication, database relationships, API communication, recurring maintenance calculations, responsive design, and application security to provide a functional maintenance management system.
+These limitations provide opportunities to improve the application in future versions.
