@@ -40,3 +40,8 @@ Thumbs.db
 
 # Generated production deployment packages
 /deployment/
+
+# Temporary archives and backup files
+*.zip
+*.bak
+*.tmp
