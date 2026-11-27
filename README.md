@@ -219,6 +219,16 @@ The project includes manual testing procedures covering:
 - Browser compatibility
 - Production deployment
 
+## Documentation
+
+Additional project documentation is available in the docs directory.
+
+| Document | Description |
+| --- | --- |
+| [Technical Documentation](docs/technical-documentation.md) | Application architecture, database design, API endpoints, and security implementation |
+| [Installation and Deployment Guide](docs/installation-deployment.md) | Local development setup, production deployment, maintenance, and troubleshooting |
+| [User Guide](docs/user-guide.md) | Step-by-step instructions for using the application's features |
+
 ## Future Improvements
 
 Potential future improvements include:
