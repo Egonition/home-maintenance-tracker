@@ -1,13 +1,8 @@
+# Home Maintenance Tracker – Installation and Deployment Guide
 
-# Home Maintenance Tracker - Installation and Deployment Guide
+This guide explains how to set up the application on a local computer, deploy it to a web server, and troubleshoot common problems.
 
-## 1. Introduction
-
-This document provides instructions for installing, configuring, running, and deploying the Home Maintenance Tracker.
-
-The application supports both a local development environment and a production hosting environment.
-
-## 2. System Requirements
+## 1. System Requirements
 
 ### Local Development
 
@@ -19,60 +14,40 @@ The application supports both a local development environment and a production h
 - A modern web browser
 - A code editor such as Visual Studio Code
 
-XAMPP is recommended for Windows development because it provides PHP, MariaDB, and phpMyAdmin.
+XAMPP is recommended for Windows because it includes PHP, MariaDB, and phpMyAdmin.
 
-### Production Hosting
+### Web Hosting
 
 - Apache web server
 - PHP 8.3 or newer
 - MySQL or MariaDB
-- HTTPS support with a valid SSL certificate
-- Support for Apache rewrite rules and .htaccess files
-- Access to a private directory outside the public web directory
-- Access to database management tools
+- HTTPS support
+- Support for `.htaccess` files
+- A private directory outside the public website directory
 
-The following PHP extensions and capabilities are required:
+Required PHP extensions include PDO, PDO MySQL, mbstring, and session support.
 
-- PDO
-- PDO MySQL
-- Multibyte String (mbstring)
-- PHP session support
-
-## 3. Obtain the Source Code
+## 2. Download the Project
 
 Clone the GitHub repository:
 
     git clone https://github.com/Egonition/home-maintenance-tracker.git
 
-Navigate to the project directory:
+Open the project directory:
 
     cd home-maintenance-tracker
 
-Access to the private GitHub repository must be granted before cloning.
+The repository is private, so access must be granted before downloading the project.
 
-## 4. Local Database Setup
-
-### Start the Database Server
-
-If using XAMPP:
+## 3. Set Up the Local Database
 
 1. Open the XAMPP Control Panel.
-2. Start Apache.
-3. Start MySQL.
-4. Open phpMyAdmin at http://localhost/phpmyadmin/.
+2. Start Apache and MySQL.
+3. Open http://localhost/phpmyadmin/.
+4. Select the Import tab.
+5. Import `database/schema.sql`.
 
-Apache is needed for accessing phpMyAdmin through XAMPP. The application backend uses a separate PHP development server.
-
-### Import the Database Schema
-
-1. Open phpMyAdmin.
-2. Select the Import tab.
-3. Select database/schema.sql from the project directory.
-4. Execute the import.
-
-The schema creates the home_maintenance_tracker database and its required tables.
-
-The following tables should exist after importing the schema:
+This will create the `home_maintenance_tracker` database with the following tables:
 
 - users
 - categories
@@ -80,21 +55,13 @@ The following tables should exist after importing the schema:
 - maintenance_history
 - login_limits
 
-The categories table should contain eight predefined maintenance categories.
-
-The schema uses the InnoDB storage engine to support foreign keys and database transactions.
+The categories table should contain eight maintenance categories.
 
 ### Create a Database User
 
-Create a dedicated database user instead of using the root database account.
+Create a separate database user for the application instead of using the root account.
 
-The application database user requires the following permissions:
-
-- SELECT
-- INSERT
-- UPDATE
-
-Example SQL commands for a local development environment:
+Run the following SQL commands using an administrative database account:
 
     CREATE USER 'hmt_app'@'localhost'
     IDENTIFIED BY 'REPLACE_WITH_A_STRONG_PASSWORD';
@@ -103,17 +70,15 @@ Example SQL commands for a local development environment:
     ON home_maintenance_tracker.*
     TO 'hmt_app'@'localhost';
 
-Use an administrative database account when importing the schema or applying database migrations.
+Replace the example password with your own password.
 
-## 5. Backend Configuration
+## 4. Configure the Backend
 
-Navigate to the backend/config directory.
+Open the `backend/config/` directory and copy `app.example.php` to a new file named `app.local.php`.
 
-Copy app.example.php to a new file named app.local.php.
+Update the file with your database information.
 
-The local configuration file contains environment-specific settings and database credentials.
-
-Example development configuration:
+Example:
 
     <?php
 
@@ -129,149 +94,87 @@ Example development configuration:
         ],
     ];
 
-Replace the example database credentials with the credentials created during database setup.
+The `app.local.php` file contains private database information and should never be uploaded to GitHub.
 
-The app.local.php file is excluded from Git version control because it contains sensitive information.
+## 5. Install and Run the Application
 
-Never commit actual database credentials to the repository.
+### Install Frontend Dependencies
 
-## 6. Frontend Installation
-
-Open a terminal from the project root.
-
-Navigate to the frontend directory:
+From the project directory, run:
 
     cd frontend
-
-Install the required dependencies:
-
     npm ci
 
-The npm ci command installs dependencies using the project's package-lock.json file.
+If the package-lock.json file is unavailable, use `npm install` instead.
 
-If the lock file is unavailable, use npm install instead.
+### Start the Backend
 
-## 7. Running the Application Locally
-
-The local development environment requires the database server, PHP backend, and Vue frontend to be running.
-
-### Start the PHP Backend
-
-Open a terminal from the project root:
+Open a terminal from the project directory:
 
     cd backend
-
-Start the PHP development server:
-
     php -S 127.0.0.1:8000
 
-If PHP is installed through XAMPP and is not available in the system PATH, use the following PowerShell command:
+If you are using XAMPP on Windows and the PHP command is unavailable, use:
 
     & "C:\xampp\php\php.exe" -S 127.0.0.1:8000
 
-The PHP backend should now be available at:
+### Start the Frontend
 
-http://127.0.0.1:8000
-
-### Start the Vue Frontend
-
-Open a separate terminal from the project root:
+Open a separate terminal from the project directory:
 
     cd frontend
-
-Start the Vite development server:
-
     npm run dev
 
-The frontend should now be available at:
+Open the application in your browser:
 
 http://localhost:5173
 
-The Vite development configuration forwards API requests to the local PHP backend.
+Keep MySQL and both terminals running while using the application locally.
 
-Use the frontend address to access the application.
+### Verify the Installation
 
-## 8. Verify the Local Installation
+Create a test account, log in, and create a maintenance task. Verify that the task can be edited, completed, archived, and restored.
 
-After starting the application:
+Log out and log back in to make sure your information was saved.
 
-1. Open the frontend in a web browser.
-2. Register a test account.
-3. Log into the application.
-4. Create a maintenance task.
-5. Edit the maintenance task.
-6. Complete the maintenance task.
-7. Verify that the completion appears in History.
-8. Archive and restore a task.
-9. Log out and log back in.
-10. Verify that maintenance records remain available.
+## 6. Production Hosting Environment
 
-Successful completion of these steps verifies the basic connection between the frontend, backend, and database.
+The live application is hosted through TotalChoice Hosting.
 
-## 9. Production Hosting Environment
+**Live application:** https://maintenance.egonition.com
 
-The Home Maintenance Tracker is deployed using TotalChoice Hosting.
+The hosting environment uses Apache, PHP, MySQL, cPanel, and HTTPS.
 
-Live application:
+Node.js is used to build the application locally but is not required on the web server.
 
-https://maintenance.egonition.com
+## 7. Set Up the Production Database
 
-The production environment uses:
+Using cPanel:
 
-- Apache
-- PHP
-- MySQL
-- cPanel
-- HTTPS
+1. Create a database for the application.
+2. Create a database user.
+3. Assign the user to the database.
+4. Grant SELECT, INSERT, and UPDATE permissions.
+5. Open phpMyAdmin and select the new database.
+6. Import the database schema.
 
-The frontend is compiled into static production assets.
+Before importing, make a copy of `database/schema.sql` and remove the `CREATE DATABASE` and `USE` statements.
 
-The PHP API processes application requests and communicates with the production database.
+Keep the remaining table definitions and InnoDB settings unchanged.
 
-Node.js and Vite are not required to run the compiled application on the production server.
+Verify that all five tables were created and that the categories table contains eight records.
 
-## 10. Production Database Setup
+Do not import the initial database schema over an existing database containing user information.
 
-Create a production database using the hosting provider's database management tools.
+## 8. Prepare the Hosting Directories
 
-In cPanel:
+The application separates public website files from private backend files.
 
-1. Open the database management section.
-2. Create a database for the application.
-3. Create a dedicated database user.
-4. Assign the user to the application database.
-5. Grant SELECT, INSERT, and UPDATE permissions.
-6. Open phpMyAdmin.
-7. Select the newly created database.
-8. Import the application database schema.
-
-Shared hosting providers may automatically add an account prefix to database names and usernames.
-
-When importing the schema into an existing production database, create a production copy of schema.sql and remove its CREATE DATABASE and USE statements.
-
-Do not remove the table definitions, foreign keys, storage engine settings, or predefined category records.
-
-The database tables should use InnoDB.
-
-After importing the schema, verify that all five tables exist and that the categories table contains eight records.
-
-Do not reimport the initial schema over an existing production database containing user data.
-
-Future database changes should be handled through reviewed migration scripts.
-
-## 11. Production Directory Structure
-
-The production environment separates publicly accessible files from private backend files.
-
-Example hosting directory structure:
+The hosting directory should look like this:
 
     hosting-account/
     ├── hmt_private/
     │   ├── config/
-    │   │   ├── app.php
-    │   │   ├── app.local.php
-    │   │   ├── database.php
-    │   │   └── session.php
     │   ├── helpers/
     │   └── logs/
     │
@@ -283,21 +186,17 @@ Example hosting directory structure:
             ├── favicon.svg
             └── index.html
 
-The maintenance subdomain points to the public_html/maintenance directory.
+The maintenance subdomain points to `public_html/maintenance/`.
 
-The hmt_private directory is located outside public_html.
+The `hmt_private` directory must remain outside `public_html` to prevent visitors from accessing private files.
 
-This prevents private configuration files, backend helpers, and application logs from being directly accessed through the web server.
+Different hosting directory structures may require changes to the backend configuration.
 
-The backend bootstrap file supports the local and production directory structures used by this project.
+## 9. Configure the Production Backend
 
-Different hosting directory layouts may require adjustments to the bootstrap configuration.
+Create `app.local.php` inside `hmt_private/config/`.
 
-## 12. Production Configuration
-
-Create app.local.php inside the private configuration directory.
-
-Example production configuration:
+Example:
 
     <?php
 
@@ -313,110 +212,63 @@ Example production configuration:
         ],
     ];
 
-Replace the example values with the production database credentials.
+Replace the example values with your production database information.
 
-The production configuration must remain outside the public web directory.
+Some hosting providers automatically add a prefix to database names and usernames. Make sure the full names are entered.
 
-The production environment enables additional security requirements, including secure session cookies and HTTPS enforcement.
+## 10. Build the Application
 
-## 13. Build the Production Application
+The project includes a PowerShell script that prepares the files needed for deployment.
 
-The project includes a PowerShell script that automates the production build and deployment packaging process.
-
-From the project root, run:
+From the project directory, run:
 
     .\scripts\build-deployment.ps1
 
-If PowerShell execution restrictions prevent the script from running, review the script and use:
+If PowerShell prevents the script from running, review the script and use:
 
     powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\scripts\build-deployment.ps1"
 
-The script performs the following operations:
+The script creates two ZIP files:
 
-1. Builds the Vue frontend.
-2. Creates the deployment directory.
-3. Copies the compiled frontend files.
-4. Copies the public PHP API files.
-5. Copies the required private backend files.
-6. Checks for required deployment files.
-7. Checks for sensitive or unnecessary files.
-8. Creates separate public and private ZIP archives.
+| File | Purpose |
+| --- | --- |
+| hmt-public.zip | Website files and public API files |
+| hmt-private.zip | Private backend files |
 
-The generated deployment files are:
+Both files are saved in the `deployment/` directory.
 
-    deployment/
-    ├── hmt-public.zip
-    └── hmt-private.zip
+Private database credentials are not included in these files.
 
-The deployment directory is excluded from Git version control.
+The script is designed for Windows PowerShell. Other operating systems may require manual packaging.
 
-The build script does not include the private app.local.php configuration file.
+## 11. Upload the Application
 
-The script is intended for the Windows PowerShell development environment. Other operating systems may require manual packaging or an equivalent script.
-
-## 14. Deploy the Private Backend
+### Private Files
 
 Using cPanel File Manager:
 
-1. Create the hmt_private directory outside public_html.
-2. Upload hmt-private.zip into the private directory.
-3. Extract the ZIP archive.
-4. Verify that the config and helpers directories exist.
-5. Create the logs directory if necessary.
-6. Create or preserve the production app.local.php file.
-7. Remove the uploaded ZIP archive.
+1. Upload `hmt-private.zip` to the `hmt_private` directory.
+2. Extract the ZIP file.
+3. Verify that the config and helpers directories exist.
+4. Create the logs directory if needed.
+5. Create or preserve the production `app.local.php` file.
+6. Delete the uploaded ZIP file.
 
-Verify that the private files are readable by the PHP application and that the logs directory is writable by the application.
+### Public Files
 
-Do not place private backend files inside public_html.
+1. Open `public_html/maintenance/`.
+2. Back up any existing application files and `.htaccess` configuration.
+3. Upload `hmt-public.zip`.
+4. Extract the ZIP file.
+5. Verify that `index.html`, `favicon.svg`, `.htaccess`, and the assets and api directories are present.
+6. Preserve any required hosting-generated `.htaccess` settings.
+7. Delete the uploaded ZIP file.
 
-## 15. Deploy the Public Application
+Make sure the public files are extracted directly into the maintenance directory rather than an additional folder.
 
-Using cPanel File Manager:
+### File Permissions
 
-1. Open the document root for the maintenance subdomain.
-2. Back up any existing application files and Apache configuration.
-3. Upload hmt-public.zip.
-4. Extract the ZIP archive.
-5. Verify that index.html exists in the document root.
-6. Verify that the assets and api directories exist.
-7. Verify that favicon.svg and .htaccess exist.
-8. Preserve any required hosting-generated Apache directives.
-9. Remove the uploaded ZIP archive.
-
-The compiled frontend files must be located directly inside the subdomain's document root.
-
-Avoid creating an additional nested deployment directory.
-
-## 16. Apache Configuration
-
-The application uses an .htaccess file to configure Apache behavior.
-
-The configuration provides:
-
-- Vue Router support
-- HTTPS enforcement
-- Canonical domain enforcement
-- Separate handling of API requests
-- Disabled directory browsing
-- HTTP security headers
-- Protection against access to sensitive file types
-
-Frontend routes that do not correspond to existing files or directories are directed to index.html.
-
-API requests are excluded from the frontend routing rules.
-
-The production configuration is designed for maintenance.egonition.com.
-
-If deploying to another domain, update the domain-specific rewrite rules before deployment.
-
-If the hosting provider generates additional .htaccess directives, preserve those directives when updating the application configuration.
-
-Enable the display of hidden files in cPanel File Manager to locate .htaccess.
-
-## 17. File and Directory Permissions
-
-The following permissions are used as a starting point for the production environment:
+The following permissions are used for the current hosting environment:
 
 | File or Directory | Permissions |
 | --- | --- |
@@ -427,199 +279,90 @@ The following permissions are used as a starting point for the production enviro
 | Private helper files | 600 |
 | Private logs directory | 700 |
 
-These permissions assume PHP runs with the hosting account's user permissions.
-
-Different hosting configurations may require adjustments.
-
-Verify that PHP can read the private backend files and write application logs.
+These settings may vary depending on the hosting provider. PHP must be able to read the private files and write to the logs directory.
 
 Avoid using 777 permissions.
 
-## 18. HTTPS Configuration
+## 12. Website Configuration and Security
 
-The production application requires HTTPS.
+The included `.htaccess` file handles website navigation, HTTPS redirects, and additional security settings.
 
-Before allowing users to access the application:
+It is currently configured for `maintenance.egonition.com`. If deploying to another domain, update the domain settings in this file.
 
-1. Configure the maintenance subdomain.
-2. Install or enable a valid SSL certificate.
-3. Verify that the certificate matches the subdomain.
-4. Confirm that HTTP requests redirect to HTTPS.
-5. Confirm that the browser reports a secure connection.
-6. Verify that production session cookies use the Secure attribute.
+Preserve any additional settings created by the hosting provider.
 
-Do not submit account credentials through an invalid or untrusted HTTPS connection.
+Before making the application available:
 
-## 19. Production Verification
+- Enable a valid SSL certificate for the domain.
+- Verify that HTTP redirects to HTTPS.
+- Verify that the browser reports a secure connection.
+- Verify that private backend files cannot be accessed publicly.
+- Verify that production session cookies use the Secure setting.
 
-After deploying the application, verify the following:
+Do not enter account credentials if the browser displays a certificate warning.
 
-### Server Configuration
+## 13. Verify the Deployment
 
-- PHP version meets the application requirements.
-- Required PHP extensions are available.
-- The private backend directory is accessible to PHP.
-- Application configuration files are readable.
-- The logs directory is writable.
-- The database connection is successful.
-- All required database tables exist.
+After uploading the application, verify the following:
 
-### Application Functionality
+- The website loads without errors.
+- The database connection works.
+- Account registration and login work.
+- Maintenance categories are available.
+- Tasks can be created, edited, completed, archived, and restored.
+- Recurring maintenance dates are calculated correctly.
+- Maintenance history is saved.
+- Users can only access their own maintenance records.
+- Login restrictions and request security work correctly.
+- The application works on desktop, tablet, and mobile devices.
 
-- Registration and login work.
-- Protected routes require authentication.
-- Maintenance categories load correctly.
-- Maintenance tasks can be created and edited.
-- Recurring maintenance dates calculate correctly.
-- Maintenance history is recorded.
-- Tasks can be archived and restored.
-- Records remain available after logging out and logging back in.
+Remove any temporary diagnostic files after testing.
 
-### Security
+Additional testing information is available in the [Testing Summary](testing-summary.md).
 
-- HTTPS is enforced.
-- Unauthenticated API requests are rejected.
-- CSRF protection is functioning.
-- Users cannot access another user's maintenance records.
-- Private configuration files are not publicly accessible.
-- Login rate limiting is functioning.
-- Detailed PHP errors are not displayed publicly.
+## 14. Updating the Application
 
-### Responsive Design
-
-- Desktop layouts are usable.
-- Tablet layouts are usable.
-- Mobile layouts are usable.
-- Navigation and forms function correctly.
-
-Remove temporary diagnostic scripts after completing deployment verification.
-
-## 20. Updating the Production Application
-
-When application changes are ready for deployment:
+When changes are ready to be deployed:
 
 1. Test the changes locally.
-2. Commit the changes using Git.
-3. Push the changes to GitHub.
-4. Back up the production database and application files.
-5. Generate new deployment packages.
-6. Apply any required database migrations.
-7. Update the private backend files.
-8. Update the public application files.
-9. Preserve the production app.local.php configuration.
-10. Preserve required production Apache directives.
-11. Remove obsolete application assets when safe.
-12. Remove uploaded deployment archives.
-13. Test the updated production application.
+2. Commit and push the changes to GitHub.
+3. Back up the production database and application files.
+4. Run the deployment script.
+5. Apply any required database updates.
+6. Upload and extract the updated public and private files.
+7. Preserve the production database configuration and hosting settings.
+8. Remove outdated files when safe and delete uploaded ZIP files.
+9. Test the live application.
 
-Do not overwrite the production database with the local development database.
+Do not replace the production database or database credentials with your local development information.
 
-Do not overwrite production credentials with development credentials.
+## 15. Backups and Recovery
 
-Database migrations and application updates should be coordinated to prevent incompatible application versions.
-
-## 21. Backup and Recovery
-
-Regular backups are recommended for the production environment.
-
-Important backup items include:
+Regularly back up the following:
 
 - Production database
 - Private application configuration
-- Production Apache configuration
-- Current production application files
+- `.htaccess` configuration
+- Production application files
 
-The GitHub repository provides version history for application source code but does not replace database backups.
+Keep backups in a secure location outside the public website directory.
 
-Store backups securely outside the public web directory.
+GitHub stores previous versions of the source code but does not back up user information stored in the database.
 
-If a deployment fails, restore the previous compatible application files and configuration.
+If an update fails, restore the previous working application files. Only restore a database backup when necessary, since newer user information could be lost.
 
-Restore a database backup only when necessary and after considering whether newer user data would be lost.
+## 16. Troubleshooting
 
-## 22. Troubleshooting
+| Problem | Possible Solution |
+| --- | --- |
+| Website does not load | Verify that the public files were uploaded to the correct directory. |
+| Application cannot connect to the backend | Verify that the PHP server is running locally or that the production backend files are in the correct directories. |
+| Database connection fails | Check the database name, username, password, permissions, and PDO MySQL extension. |
+| Database import fails | Verify that the correct database is selected and that the schema uses InnoDB. |
+| Refreshing a page displays a 404 error | Verify that the .htaccess file exists and that Apache rewrite rules are enabled. |
+| Internal server error | Check the PHP error logs, file permissions, and application configuration. |
+| HTTPS certificate warning | Verify that the SSL certificate is valid and matches the website domain. |
 
-### Frontend Does Not Load
+For hosting-related problems, contact the hosting provider for assistance.
 
-Possible causes:
-
-- Missing index.html
-- Incorrect document root
-- Missing compiled assets
-- Incorrect Apache configuration
-
-Verify that the production files were extracted into the correct directory.
-
-### Frontend Loads but API Requests Fail
-
-Possible causes:
-
-- PHP backend is not running locally.
-- Incorrect Vite proxy configuration.
-- Missing production API files.
-- Incorrect private backend directory.
-- PHP configuration errors.
-
-Review browser network requests and server error logs.
-
-### Database Connection Fails
-
-Possible causes:
-
-- Incorrect database credentials
-- Incorrect database name
-- Database server unavailable
-- Missing PDO MySQL extension
-- Insufficient database permissions
-
-Verify the database configuration and confirm that the database server is available.
-
-### Database Import Fails
-
-Possible causes:
-
-- Insufficient database permissions
-- Existing database tables
-- Unsupported database configuration
-- Incorrect storage engine settings
-
-Verify that the schema uses InnoDB and that the correct database is selected.
-
-### Refreshing a Page Returns a 404 Error
-
-Possible causes:
-
-- Missing .htaccess file
-- Apache rewrite rules are unavailable.
-- Incorrect Vue Router fallback configuration.
-
-Verify that the frontend routing rules are configured correctly.
-
-### Internal Server Error
-
-Possible causes:
-
-- Invalid Apache directives
-- Incorrect PHP file permissions
-- Missing backend files
-- Invalid application configuration
-
-Review the hosting provider's error logs and the private application logs.
-
-### HTTPS Certificate Warning
-
-Possible causes:
-
-- SSL certificate has not been issued.
-- SSL certificate does not match the subdomain.
-- Incorrect hosting or DNS configuration.
-
-Resolve the certificate issue before entering account credentials.
-
-## 23. Conclusion
-
-The Home Maintenance Tracker supports both local development and production deployment.
-
-The separation of public application files and private backend configuration improves security and maintainability.
-
-The automated deployment script simplifies the production build process, while the documented installation and deployment procedures allow the application to be maintained and updated in the future.
+For help using the application, see the [User Guide](user-guide.md).
