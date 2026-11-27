@@ -7,11 +7,19 @@ DirectoryIndex index.html
 # Enable URL rewriting.
 RewriteEngine On
 
-# Redirect requests from other domains to the application subdomain.
+# Reject API requests made through an incorrect domain.
+RewriteCond %{HTTP_HOST} !^maintenance\.egonition\.com$ [NC]
+RewriteRule ^api(?:/|$) - [F,L]
+
+# Redirect page requests to the correct application subdomain.
 RewriteCond %{HTTP_HOST} !^maintenance\.egonition\.com$ [NC]
 RewriteRule ^(.*)$ https://maintenance.egonition.com/$1 [R=302,L]
 
-# Redirect unencrypted requests to HTTPS.
+# Reject API requests made over an unencrypted connection.
+RewriteCond %{HTTPS} !=on
+RewriteRule ^api(?:/|$) - [F,L]
+
+# Redirect unencrypted page requests to HTTPS.
 RewriteCond %{HTTPS} !=on
 RewriteRule ^ https://maintenance.egonition.com%{REQUEST_URI} [R=302,L]
 
