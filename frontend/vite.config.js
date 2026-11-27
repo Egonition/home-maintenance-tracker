@@ -5,11 +5,13 @@ import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
 
 // https://vite.dev/config/
-export default defineConfig({
-  // Enable Vue support and development tools.
+export default defineConfig(({ command }) => ({
+  // Serve the application from the root of its domain.
+  base: '/',
+  // Enable Vue support and load development tools only on the dev server.
   plugins: [
     vue(),
-    vueDevTools(),
+    ...(command === 'serve' ? [vueDevTools()] : []),
   ],
   // Use @ as a shortcut for the src folder.
   resolve: {
@@ -26,4 +28,4 @@ export default defineConfig({
       }
     }
   }
-})
+}))
