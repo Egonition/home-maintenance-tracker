@@ -1,107 +1,245 @@
+
 # Home Maintenance Tracker
+
+A full-stack web application designed to help homeowners organize, schedule, and track their home maintenance tasks.
 
 ## Project Overview
 
-The Home Maintenance Tracker is a web application developed for my Web and Software Development capstone project. The purpose of the application is to help homeowners organize and manage maintenance tasks around their homes.
+The Home Maintenance Tracker was developed as part of my Web and Software Development Capstone project at Lakeshore College.
 
-Users can create maintenance tasks, assign categories and due dates, track expenses, and keep a history of completed maintenance. The application provides a centralized location for managing home maintenance instead of relying on notes, calendars, or spreadsheets.
+The purpose of this application is to provide homeowners with a centralized location to manage maintenance tasks, track upcoming and overdue maintenance, schedule recurring tasks, and maintain a history of completed work and associated expenses.
+
+The application is designed to be accessible from desktop computers, tablets, and mobile devices.
+
+## Live Application
+
+https://maintenance.egonition.com
+
+Users can create an account to access the application and manage their own maintenance records.
 
 ## Features
 
+### User Account Management
+
 - User registration and login
-- Secure password hashing and session-based authentication
-- Dashboard for viewing maintenance tasks
-- Add, edit, and complete maintenance tasks
+- Secure password hashing
+- Session-based authentication
+- Protected application routes
+- Account-specific maintenance records
+
+### Maintenance Task Management
+
+- Create and edit maintenance tasks
 - Organize tasks by category
+- Assign maintenance due dates
+- View upcoming and overdue tasks
+- Complete maintenance tasks
 - Archive and restore tasks
-- View completed maintenance history
-- Track maintenance costs and due dates
+
+### Recurring Maintenance
+
+- Daily, weekly, monthly, and yearly recurrence options
+- Custom recurrence intervals
+- Automatic calculation of the next maintenance due date
+- Preservation of recurring maintenance history
+
+### Maintenance History
+
+- View completed maintenance records
+- Track maintenance expenses
+- Record completion dates and notes
+- Search maintenance history by task name
+- Preserve history when tasks are archived
+
+### Responsive Design
+
+- Desktop, tablet, and mobile layouts
+- Responsive navigation
+- Mobile-friendly forms
+- Scrollable maintenance tables
 
 ## Technologies Used
 
-**Frontend**
-- Vue.js
-- JavaScript
-- HTML and CSS
-- Vue Router
+| Technology | Purpose |
+| --- | --- |
+| Vue.js 3 | Frontend framework |
+| Vue Router | Application navigation |
+| JavaScript | Frontend application logic |
+| HTML5 | Application structure |
+| CSS3 | Styling and responsive design |
+| Vite | Frontend development and build tool |
+| PHP | Backend application logic and REST-style API |
+| MySQL / MariaDB | Relational database |
+| PDO | Database connectivity and prepared statements |
+| XAMPP | Local development environment |
+| Apache | Production web server |
+| Git | Version control |
+| GitHub | Source code management |
+| cPanel | Production hosting management |
 
-**Backend**
-- PHP
-- MySQL
-- XAMPP (Apache and MySQL)
+## Application Architecture
 
-**Development Tools**
-- Visual Studio Code
-- Node.js and npm
-- Git and GitHub
+The application uses a client-server architecture consisting of three primary layers:
 
+1. Frontend: A Vue.js single-page application that provides the user interface.
+2. Backend: A PHP API that handles authentication, validation, maintenance operations, and application logic.
+3. Database: A relational database that stores user accounts, maintenance tasks, categories, and maintenance history.
 
-## Installation and Setup
+The frontend communicates with the backend through HTTP requests using JSON. The backend processes requests, verifies user permissions, and communicates with the database using PDO.
+
+## Database Structure
+
+The application uses five primary database tables:
+
+| Table | Description |
+| --- | --- |
+| users | Stores user account information |
+| categories | Stores available maintenance categories |
+| maintenance_tasks | Stores user maintenance tasks and recurrence settings |
+| maintenance_history | Stores completed maintenance events, costs, and notes |
+| login_limits | Stores information used to enforce login rate limits |
+
+## Security
+
+The application implements several security measures to protect user accounts and maintenance records:
+
+- Secure password hashing
+- Prepared SQL statements
+- Server-side input validation
+- Session-based authentication
+- Secure and HttpOnly session cookies in production
+- Cross-Site Request Forgery (CSRF) protection
+- Login rate limiting
+- Account-level data isolation
+- HTTPS enforcement in production
+- Private database configuration outside the public web directory
+- HTTP security headers
+
+## Project Structure
+
+    home-maintenance-tracker/
+    ├── backend/
+    │   ├── api/
+    │   ├── config/
+    │   └── helpers/
+    ├── database/
+    │   ├── migrations/
+    │   └── schema.sql
+    ├── docs/
+    │   └── screenshots/
+    ├── frontend/
+    │   ├── public/
+    │   └── src/
+    │       ├── assets/
+    │       ├── components/
+    │       ├── composables/
+    │       ├── router/
+    │       ├── services/
+    │       └── views/
+    ├── scripts/
+    ├── .gitignore
+    └── README.md
+
+## Local Development
 
 ### Prerequisites
 
 - Node.js and npm
-- XAMPP (MySQL and PHP)
+- PHP 8.3 or newer
+- MySQL or MariaDB
 - Git
 
-### 1. Clone the Repository
+XAMPP can be used to provide PHP and MariaDB for local development.
 
-```bash
-git clone YOUR_REPOSITORY_URL
-cd home-maintenance-tracker
-```
+### Getting Started
 
-### 2. Set Up the Database
+1. Clone the repository.
+2. Import `database/schema.sql` into your local database.
+3. Copy `backend/config/app.example.php` to `backend/config/app.local.php`.
+4. Configure the local database connection.
+5. Install the frontend dependencies using `npm install` from the frontend directory.
+6. Start the PHP development server.
+7. Start the Vue development server.
 
-1. Open XAMPP and start MySQL.
-2. Open phpMyAdmin at http://localhost/phpmyadmin.
-3. Select the Import tab and import `database/schema.sql`.
-4. The SQL file automatically creates the `home_maintenance_tracker` database and its required tables.
-5. The application uses the following default local database settings:
-   - Host: `127.0.0.1`
-   - Database: `home_maintenance_tracker`
-   - Username: `root`
-   - Password: (empty)
-6. If your MySQL credentials are different, update the database configuration in `backend/config`.
+Start the PHP backend from the `backend` directory:
 
-### 3. Start the PHP Backend
+    php -S 127.0.0.1:8000
 
-Open a terminal in the project root and run:
+Start the Vue frontend from the `frontend` directory:
 
-```powershell
-cd backend
-& "C:\xampp\php\php.exe" -S 127.0.0.1:8000
-```
+    npm run dev
 
-The PHP backend will run at http://127.0.0.1:8000.
+Access the local application at:
 
-### 4. Start the Vue Frontend
+http://localhost:5173
 
-Open a second terminal in the project root and run:
+## Production Deployment
 
-```powershell
-cd frontend
-npm install
-npm run dev
-```
+The application is deployed using shared web hosting with Apache, PHP, and MySQL.
 
-The Vue frontend will run at http://localhost:5173.
+The Vue frontend is compiled into static production assets, while the PHP API handles server-side requests.
 
-### 5. Access the Application
+Private configuration files and backend helpers are stored outside the public web directory.
 
-Open http://localhost:5173 in your browser.
+A PowerShell deployment script is included to automate the production build and packaging process.
 
-Make sure MySQL, the PHP backend, and the Vue development server are running.
+## Screenshots
 
-The frontend communicates with the PHP backend through the Vite proxy configuration.
+### Dashboard
+
+![Dashboard](docs/screenshots/03-dashboard.png)
+
+### Add Maintenance Task
+
+![Add Maintenance Task](docs/screenshots/04-add-task.png)
+
+### Maintenance History
+
+![Maintenance History](docs/screenshots/07-history.png)
+
+### Mobile Dashboard
+
+![Mobile Dashboard](docs/screenshots/09-mobile-dashboard.png)
+
+## Testing
+
+The project includes manual testing procedures covering:
+
+- User registration and authentication
+- Maintenance task creation and editing
+- Recurring maintenance calculations
+- Maintenance completion and history
+- Archiving and restoring tasks
+- Database persistence
+- Account isolation
+- Server-side validation
+- CSRF protection
+- Login rate limiting
+- Responsive design
+- Browser compatibility
+- Production deployment
 
 ## Future Improvements
 
-- Automated maintenance reminders
-- Uploading images and receipts
-- Additional dashboard statistics
-- Improved search and filtering options
+Potential future improvements include:
 
-## Project Information
+- Email notifications for upcoming maintenance
+- Image and receipt attachments
+- Maintenance expense reports
+- Additional search and filtering options
+- Custom maintenance categories
+- Password recovery
+- Automated testing
+- Historical snapshots of task names and categories
 
-This application was developed as part of my Web and Software Development capstone project.
+## Author
+
+Brandon Rehme
+
+Web and Software Development
+
+Lakeshore College
+
+Capstone: Design, Development and Portfolio
+
+Fall 2026
