@@ -14,7 +14,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     exit;
 }
 
-require_once __DIR__ . '/../../config/session.php';
+// Locate the shared backend files for this installation.
+require_once __DIR__ . '/../bootstrap.php';
+require_once HMT_BACKEND_ROOT . '/config/session.php';
 
 // Check whether a user is logged in
 if (!isset($_SESSION['user_id'])) {
@@ -26,7 +28,7 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
-require_once __DIR__ . '/../../config/database.php';
+require_once HMT_BACKEND_ROOT . '/config/database.php';
 
 try {
     // Look up the current account using the ID stored in the session.

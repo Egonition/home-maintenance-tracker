@@ -6,12 +6,14 @@
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
 
-require_once __DIR__ . '/../../helpers/request.php';
+// Locate the shared backend files for this installation.
+require_once __DIR__ . '/../bootstrap.php';
+require_once HMT_BACKEND_ROOT . '/helpers/request.php';
 
 requireMethod('POST');
 rejectCrossSiteRequest();
 
-require_once __DIR__ . '/../../helpers/csrf.php';
+require_once HMT_BACKEND_ROOT . '/helpers/csrf.php';
 // Require a valid security token before ending the session.
 requireCsrf();
 

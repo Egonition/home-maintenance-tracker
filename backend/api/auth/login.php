@@ -6,18 +6,20 @@
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
 
-require_once __DIR__ . '/../../helpers/request.php';
+// Locate the shared backend files for this installation.
+require_once __DIR__ . '/../bootstrap.php';
+require_once HMT_BACKEND_ROOT . '/helpers/request.php';
 
 requireMethod('POST');
 rejectCrossSiteRequest();
 
-require_once __DIR__ . '/../../helpers/csrf.php';
+require_once HMT_BACKEND_ROOT . '/helpers/csrf.php';
 requireCsrf();
 
 // Read the submitted email and password from the JSON request.
 $data = readJsonRequest();
 
-require_once __DIR__ . '/../../config/database.php';
+require_once HMT_BACKEND_ROOT . '/config/database.php';
 
 if (
     !is_array($data) ||
@@ -50,7 +52,7 @@ if (
     exit;
 }
 
-require_once __DIR__ . '/../../helpers/rate_limit.php';
+require_once HMT_BACKEND_ROOT . '/helpers/rate_limit.php';
 
 try {
     // Check account and IP login limits before looking up the user.

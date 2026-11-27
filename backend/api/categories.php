@@ -6,12 +6,14 @@
 header('Content-Type: application/json');
 
 header('Cache-Control: no-store');
-require_once __DIR__ . '/../helpers/request.php';
+// Locate the shared backend files for this installation.
+require_once __DIR__ . '/bootstrap.php';
+require_once HMT_BACKEND_ROOT . '/helpers/request.php';
 requireMethod('GET');
-require_once __DIR__ . '/../helpers/auth.php';
+require_once HMT_BACKEND_ROOT . '/helpers/auth.php';
 // Only logged-in users can retrieve categories.
 requireAuth();
-require_once __DIR__ . '/../config/database.php';
+require_once HMT_BACKEND_ROOT . '/config/database.php';
 
 try {
     // Sort categories alphabetically for the dropdown.
