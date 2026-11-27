@@ -1,0 +1,49 @@
+# Prevent visitors from browsing the contents of directories.
+Options -Indexes
+
+# Use index.html as the main entry point.
+DirectoryIndex index.html
+
+# Enable URL rewriting.
+RewriteEngine On
+
+# Redirect requests from other domains to the application subdomain.
+RewriteCond %{HTTP_HOST} !^maintenance\.egonition\.com$ [NC]
+RewriteRule ^(.*)$ https://maintenance.egonition.com/$1 [R=302,L]
+
+# Redirect unencrypted requests to HTTPS.
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://maintenance.egonition.com%{REQUEST_URI} [R=302,L]
+
+# Keep API requests separate from Vue page navigation.
+RewriteRule ^api(?:/|$) - [L]
+
+# Allow existing files and directories to load normally.
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Let Vue Router handle all other page requests.
+RewriteRule ^ index.html [L]
+
+# Add browser security headers when the headers module is available.
+<IfModule mod_headers.c>
+
+    # Prevent other websites from embedding the application.
+    Header always set X-Frame-Options "DENY"
+
+    # Prevent browsers from guessing incorrect file types.
+    Header always set X-Content-Type-Options "nosniff"
+
+    # Limit information shared when visiting another website.
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+    # Disable browser features the application does not need.
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+
+</IfModule>
+
+# Block access to common private and development files.
+<FilesMatch "(?i)(^\.|\.sql$|\.log$|\.bak$|\.zip$|\.local\.php$)">
+    Require all denied
+</FilesMatch>
