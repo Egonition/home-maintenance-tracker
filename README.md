@@ -21,12 +21,18 @@ Create an account to start managing your home maintenance tasks.
 - Create an account and manage your own maintenance records.
 - Create, edit, and complete maintenance tasks.
 - Organize tasks by category and due date.
+- Automatically display maintenance tasks in order of earliest due date.
+- Easily identify overdue maintenance tasks.
 - View upcoming, overdue, and completed maintenance.
 - Schedule tasks to repeat daily, weekly, monthly, or yearly.
 - Automatically calculate the next due date for recurring tasks.
 - Keep track of maintenance costs and notes.
 - View and search completed maintenance records.
 - Archive and restore maintenance tasks.
+- Permanently delete maintenance tasks and their associated history.
+- Delete individual maintenance history records.
+- Clear all maintenance history while preserving active, recurring, and archived tasks.
+- Prevent duplicate or backdated recurring task completions.
 - Access maintenance records from multiple devices.
 
 ## Technologies Used
@@ -52,6 +58,10 @@ The application consists of three main parts:
 
 Each user's maintenance records are kept separate from other accounts.
 
+The most recent completion date is stored separately from maintenance history. This allows recurring tasks to maintain their schedules and completion date restrictions even after their history has been deleted.
+
+When maintenance history is deleted, completed non-recurring tasks that are not archived and no longer have any history are also removed.
+
 ## Security
 
 The application includes several measures to protect user accounts and information:
@@ -60,6 +70,9 @@ The application includes several measures to protect user accounts and informati
 - Users must log in to access their maintenance records.
 - Submitted information is checked before being saved.
 - Repeated unsuccessful login attempts are temporarily limited.
+- Users can only access, modify, or delete records belonging to their own account.
+- Permanent deletion requires confirmation.
+- Database changes involving multiple records are completed together to prevent incomplete changes.
 - The live application uses HTTPS.
 - Private database information is stored separately from publicly accessible website files.
 
@@ -69,7 +82,7 @@ The application includes several measures to protect user accounts and informati
 | --- | --- |
 | `frontend/` | Application pages, design, and user interface |
 | `backend/` | Application logic and database communication |
-| `database/` | Database setup files |
+| `database/` | Database setup and migration files |
 | `docs/` | Project documentation and screenshots |
 | `scripts/` | Application build and deployment scripts |
 
@@ -78,6 +91,10 @@ The application includes several measures to protect user accounts and informati
 The application can be run locally using Node.js, PHP, and MySQL or MariaDB.
 
 The live application is hosted through TotalChoice Hosting. A PowerShell script is included to help prepare the application files for deployment.
+
+New installations use the database schema provided in the `database/` directory. Existing installations may require database migrations before deploying an updated version of the application.
+
+The database user must have the necessary permissions to read, create, update, and delete maintenance records.
 
 For setup and deployment instructions, see the [Installation and Deployment Guide](docs/installation-deployment.md).
 
@@ -101,7 +118,9 @@ For setup and deployment instructions, see the [Installation and Deployment Guid
 
 ## Testing
 
-Testing was performed throughout the development of the application. Features were tested as they were implemented, and any issues discovered were addressed before moving forward.
+Testing was performed throughout the development of the application. Features were tested as they were implemented, and any issues discovered were addressed and tested again.
+
+Testing includes account management, maintenance task management, recurring schedules, maintenance history, record deletion, data protection, and mobile compatibility.
 
 Additional information is available in the [Testing Summary](docs/testing-summary.md).
 
@@ -123,7 +142,7 @@ Additional information is available in the [Testing Summary](docs/testing-summar
 - Custom maintenance categories
 - Password recovery
 - Automated testing
-- Improved maintenance history tracking
+- Ability to edit maintenance history records
 
 ## Author
 
