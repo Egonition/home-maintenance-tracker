@@ -3,7 +3,15 @@
 import { onMounted } from 'vue'
 import { useMaintenanceApi } from '../composables/useMaintenanceApi.js'
 
-const { archivedTasks, loading, saving, error, loadData, restoreTask } = useMaintenanceApi()
+const {
+  archivedTasks,
+  loading,
+  saving,
+  error,
+  loadData,
+  restoreTask,
+  deleteTask
+} = useMaintenanceApi()
 
 // Load the latest records when the page opens.
 onMounted(loadData)
@@ -12,6 +20,25 @@ onMounted(loadData)
 async function handleRestore(taskId) {
   if (saving.value || loading.value) return
   await restoreTask(taskId)
+}
+
+// Confirm before permanently deleting a task and its history.
+async function handleDeleteTask(task) {
+  if (saving.value || loading.value) {
+    return
+  }
+
+  const confirmed = window.confirm(
+    `Are you sure you want to permanently delete "${task.name}"?\n\n` +
+    'All associated maintenance history will also be deleted. ' +
+    'This action cannot be undone.'
+  )
+
+  if (!confirmed) {
+    return
+  }
+
+  await deleteTask(task.id)
 }
 
 // Format the stored date using local midnight to avoid shifting the day.
@@ -30,7 +57,7 @@ function formatDate(date) {
 <template>
   <div class="archived-page">
     <h1>Archived Tasks</h1>
-    <p>View and restore maintenance tasks you've archived.</p>
+    <p>View, restore or permanently delete archived maintenance tasks.</p>
 
     <div class="archive-card">
       <div class="table-container" tabindex="0" role="region" aria-label="Archived tasks table, scroll horizontally if needed">
@@ -40,7 +67,7 @@ function formatDate(date) {
               <th>Task</th>
               <th>Category</th>
               <th>Due Date</th>
-              <th>Action</th>
+              <th>Actions</th>
             </tr>
           </thead>
 
@@ -69,13 +96,23 @@ function formatDate(date) {
                 <td>{{ task.name }}</td>
                 <td>{{ task.category }}</td>
                 <td>{{ formatDate(task.dueDate) }}</td>
-                <td>
+                <td class="task-actions">
                   <button
+                    type="button"
                     class="restore-button"
                     :disabled="saving || loading"
                     @click="handleRestore(task.id)"
                   >
-                    {{ saving ? 'Please wait...' : 'Restore' }}
+                    Restore
+                  </button>
+
+                  <button
+                    type="button"
+                    class="delete-button"
+                    :disabled="saving || loading"
+                    @click="handleDeleteTask(task)"
+                  >
+                    Delete
                   </button>
                 </td>
               </tr>
@@ -130,6 +167,13 @@ th {
   color: var(--muted);
 }
 
+/* Keep the archived task actions together. */
+.task-actions > button {
+  display: inline-block;
+  margin: 3px 4px 3px 0;
+  vertical-align: middle;
+}
+
 .restore-button {
   background: var(--primary);
   color: white;
@@ -141,6 +185,21 @@ th {
 
 .restore-button:hover {
   background: var(--primary-hover);
+}
+
+/* Style the permanent delete action. */
+.delete-button {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.delete-button:hover:not(:disabled) {
+  background: #fee2e2;
 }
 
 .empty-message {

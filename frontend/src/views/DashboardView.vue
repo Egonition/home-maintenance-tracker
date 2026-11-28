@@ -11,7 +11,8 @@ const {
   error,
   loadData,
   completeTask,
-  archiveTask
+  archiveTask,
+  deleteTask,
 } = useMaintenanceApi()
 
 // Build a date string from the browser local date.
@@ -179,6 +180,25 @@ async function handleArchiveTask(task) {
 
   await archiveTask(task.id)
 }
+
+// Confirm before permanently deleting a task and its history.
+async function handleDeleteTask(task) {
+  if (saving.value || loading.value) {
+    return
+  }
+
+  const confirmed = window.confirm(
+    `Are you sure you want to permanently delete "${task.name}"?\n\n` +
+    'All associated maintenance history will also be deleted. ' +
+    'This action cannot be undone.'
+  )
+
+  if (!confirmed) {
+    return
+  }
+
+  await deleteTask(task.id)
+}
 </script>
 
 <template>
@@ -324,6 +344,15 @@ async function handleArchiveTask(task) {
                     @click="handleArchiveTask(task)"
                   >
                     Archive
+                  </button>
+
+                  <button
+                    type="button"
+                    class="delete-button"
+                    :disabled="saving || loading"
+                    @click="handleDeleteTask(task)"
+                  >
+                    Delete
                   </button>
                 </td>
               </tr>
@@ -701,6 +730,22 @@ td {
 .archive-button:hover {
   background: var(--border);
 }
+
+/* Style the permanent delete action. */
+.delete-button {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.delete-button:hover:not(:disabled) {
+  background: #fee2e2;
+}
+
 .stat-number {
   margin: 0;
 }

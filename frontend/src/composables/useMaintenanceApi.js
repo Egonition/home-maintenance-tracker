@@ -238,6 +238,16 @@ async function restoreTask(taskId) {
   )
 }
 
+// Permanently delete a task and its associated history.
+async function deleteTask(taskId) {
+  return await saveRequest(
+    'tasks/delete.php',
+    {
+      task_id: Number(taskId)
+    }
+  )
+}
+
 // Record completion details; use zero when no cost is entered.
 async function completeTask(taskId, completion) {
   return await saveRequest(
@@ -290,6 +300,7 @@ export function useMaintenanceApi() {
     updateTask,
     archiveTask,
     restoreTask,
+    deleteTask,
     completeTask
   }
 }
