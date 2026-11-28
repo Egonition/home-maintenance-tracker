@@ -27,7 +27,9 @@ For example, when a user creates a maintenance task:
 5. The backend returns a response.
 6. The frontend updates the dashboard.
 
-This process is also used when editing, completing, archiving, and restoring maintenance tasks.
+This process is also used when editing, completing, archiving, restoring, and deleting maintenance tasks.
+
+After a successful change, the frontend retrieves updated maintenance tasks and history from the backend.
 
 ## 3. Frontend Organization
 
@@ -38,10 +40,10 @@ The frontend was developed using Vue.js. The application is divided into separat
 | File | Purpose |
 | --- | --- |
 | LoginView.vue | Account registration and login |
-| DashboardView.vue | Displays maintenance tasks and statistics |
+| DashboardView.vue | Displays maintenance tasks, statistics, and task management options |
 | TaskView.vue | Creates and edits maintenance tasks |
-| HistoryView.vue | Displays and searches completed maintenance records |
-| ArchivedView.vue | Displays and restores archived tasks |
+| HistoryView.vue | Displays, searches, and deletes completed maintenance records |
+| ArchivedView.vue | Displays, restores, and permanently deletes archived tasks |
 
 ### Supporting Files
 
@@ -78,7 +80,7 @@ The application uses five database tables.
 | --- | --- |
 | users | Names, email addresses, passwords stored as hashes, and account creation dates |
 | categories | Available maintenance categories |
-| maintenance_tasks | Task names, descriptions, due dates, categories, status, and recurring schedules |
+| maintenance_tasks | Task names, descriptions, due dates, categories, status, recurring schedules, archive status, and most recent completion dates |
 | maintenance_history | Completion dates, maintenance costs, and notes |
 | login_limits | Information used to limit unsuccessful login attempts |
 
@@ -92,11 +94,30 @@ The database uses foreign keys to maintain these relationships.
 
 All tables use InnoDB, which helps maintain consistent database records and allows related changes to be saved together.
 
-The complete database structure is available in `database/schema.sql`.
+### Completion Date Tracking
+
+The maintenance_tasks table contains a `last_completed_date` column that stores the most recent date a task was completed.
+
+This value is stored separately from maintenance history so that recurring tasks can continue to validate completion dates even after their history has been deleted.
+
+Tasks that have never been completed have an empty last completion date.
+
+### Database Migrations
+
+Database migrations allow existing installations to receive database updates without recreating the database.
+
+| Migration | Purpose |
+| --- | --- |
+| 001_login_limits.sql | Adds the table used to limit unsuccessful login attempts |
+| 002_last_completed_date.sql | Adds completion date tracking and fills it using existing maintenance history |
+
+The complete database structure is available in `database/schema.sql`. Migration files are located in `database/migrations/`.
 
 ## 6. API Documentation
 
 The API allows the frontend to communicate with the backend. Each endpoint is responsible for a specific application operation.
+
+The application uses 16 API endpoints.
 
 GET requests are used to retrieve information, while POST requests are used to submit information or make changes.
 
@@ -120,6 +141,7 @@ GET requests are used to retrieve information, while POST requests are used to s
 | POST | /api/tasks/complete.php | Complete a maintenance task |
 | POST | /api/tasks/archive.php | Archive a maintenance task |
 | POST | /api/tasks/restore.php | Restore an archived task |
+| POST | /api/tasks/delete.php | Permanently delete a task and its associated history |
 
 ### Categories and History
 
@@ -127,8 +149,24 @@ GET requests are used to retrieve information, while POST requests are used to s
 | --- | --- | --- |
 | GET | /api/categories.php | Retrieve maintenance categories |
 | GET | /api/history/list.php | Retrieve maintenance history |
+| POST | /api/history/delete.php | Delete an individual maintenance history record |
+| POST | /api/history/clear.php | Clear all maintenance history belonging to the user |
 
 Users must be logged in to access maintenance tasks and history.
+
+### Deletion Requests
+
+The deletion endpoints require the following information:
+
+| Endpoint | Required Information |
+| --- | --- |
+| /api/tasks/delete.php | task_id |
+| /api/history/delete.php | history_id |
+| /api/history/clear.php | confirm set to true |
+
+The backend verifies that the requested records belong to the logged-in user before deleting them.
+
+The Clear History endpoint requires an explicit confirmation value before processing the request.
 
 ### Response Codes
 
@@ -156,13 +194,14 @@ Several security measures were implemented to protect user accounts and maintena
 | --- | --- |
 | Password hashing | Prevents passwords from being stored as plain text |
 | User sessions | Keeps users logged in and identifies their accounts |
-| Account permissions | Prevents users from accessing another user's maintenance records |
-| Prepared SQL statements | Helps prevent harmful database commands from being submitted |
+| Account permissions | Prevents users from accessing, modifying, or deleting another user's maintenance records |
+| Prepared SQL statements | Helps prevent SQL injection |
 | Input validation | Checks information before it is processed or saved |
 | CSRF protection | Helps prevent unauthorized requests from other websites |
 | Login rate limiting | Temporarily restricts repeated unsuccessful login attempts |
 | HTTPS | Encrypts information sent between the browser and server |
 | Private configuration files | Prevents visitors from accessing database credentials |
+| Deletion confirmation | Helps prevent accidental deletion of maintenance records |
 
 ### Session Management
 
@@ -181,9 +220,19 @@ These restrictions help prevent repeated attempts to guess account passwords.
 
 ### Information Validation
 
-Both the frontend and backend check submitted information. This includes required fields, email addresses, passwords, maintenance dates, recurring schedules, and maintenance costs.
+Both the frontend and backend check submitted information. This includes required fields, email addresses, passwords, maintenance dates, recurring schedules, maintenance costs, and record identifiers.
 
-The backend also checks that users have permission to access or modify the requested maintenance task.
+The backend also checks that users have permission to access, modify, or delete the requested maintenance records.
+
+Requests that change application information require a valid CSRF security token.
+
+### Database Permissions
+
+The application uses a separate database account instead of an administrative account.
+
+The database account requires SELECT, INSERT, and UPDATE permissions. DELETE permissions are also required for the maintenance_tasks and maintenance_history tables.
+
+The application does not require permission to create, alter, or drop database tables during normal use.
 
 ## 8. Maintenance Task Logic
 
@@ -199,11 +248,13 @@ Archived tasks must be restored before they can be edited.
 
 When a maintenance task is completed, the application saves the completion date, cost, and notes to the maintenance history.
 
+The most recent completion date is also saved in the maintenance_tasks table.
+
 A non-recurring task is marked as completed.
 
 A recurring task remains active, and its next due date is calculated automatically.
 
-The history record and task changes are saved together. If either operation fails, the changes are reversed to prevent incomplete records.
+The history record and task changes are saved together using a database transaction. If either operation fails, the changes are reversed to prevent incomplete records.
 
 ### Recurring Maintenance
 
@@ -215,11 +266,61 @@ For example, a task due on December 1 that repeats every three months will norma
 
 If several scheduled dates have already passed, the application advances the schedule until the next due date is after the completion date.
 
+The following rules apply when completing recurring tasks:
+
+- The completion date cannot be in the future.
+- The completion date must be after the previous completion date.
+- Deleting maintenance history does not reset the most recent completion date.
+- Deleting maintenance history does not change the next scheduled due date.
+
+These rules prevent duplicate and backdated recurring task completions.
+
 ### Archiving and Restoring
 
 Archiving removes a task from the active maintenance list without permanently deleting it.
 
-Restoring a task makes it available again while preserving its previous status and maintenance history.
+Restoring a task removes its archived status while preserving its previous status and any remaining maintenance history.
+
+A completed archived task cannot be restored if all of its maintenance history has been deleted. This prevents the task from becoming inaccessible through the application.
+
+The user can permanently delete the archived task instead.
+
+### Permanently Deleting Tasks
+
+Users can permanently delete tasks from the Dashboard or Archived Tasks page.
+
+Before deleting a task, the application asks the user to confirm the action.
+
+The backend performs the following operations:
+
+1. Verifies that the user is logged in.
+2. Verifies that the task belongs to the user's account.
+3. Deletes all maintenance history associated with the task.
+4. Deletes the maintenance task.
+5. Returns a response to the frontend.
+
+The deletion operations are performed together using a database transaction. If an operation fails, the changes are reversed.
+
+Permanently deleted tasks and their associated history cannot be recovered through the application.
+
+### Deleting Maintenance History
+
+Users can delete individual maintenance history records or clear all maintenance history belonging to their account.
+
+Deleting maintenance history affects the saved completion records but does not automatically delete every associated task.
+
+| Task Type | Behavior After All Associated History Is Deleted |
+| --- | --- |
+| Pending task | Preserved |
+| Recurring task | Preserved |
+| Archived task | Preserved |
+| Completed non-recurring task that is not archived | Permanently removed |
+
+Completed non-recurring tasks that are not archived are removed when they no longer have any maintenance history because they would otherwise remain inaccessible through the application.
+
+Recurring tasks retain their next due date and most recent completion date.
+
+History deletion and any necessary task cleanup are performed together using a database transaction to maintain consistent records.
 
 ## 9. Dashboard Calculations
 
@@ -229,11 +330,23 @@ The dashboard displays three maintenance statistics.
 | --- | --- |
 | Upcoming Maintenance | Pending tasks that are due today or in the future |
 | Overdue Maintenance | Pending tasks that have passed their due date |
-| Completed Maintenance | Total number of recorded maintenance completions |
+| Completed Maintenance | Total number of remaining maintenance history records |
 
 Archived tasks are excluded from upcoming and overdue maintenance counts.
 
 Recurring tasks can contribute multiple completed maintenance records over time.
+
+When maintenance history is deleted, the completed maintenance count decreases to reflect the remaining history records.
+
+Clearing all maintenance history resets the completed maintenance count to zero.
+
+### Task Sorting and Overdue Highlighting
+
+Active maintenance tasks are displayed in order of earliest due date.
+
+Overdue tasks are visually highlighted to make them easier to identify.
+
+These features help users prioritize maintenance tasks that require attention.
 
 ## 10. Error Handling
 
@@ -246,10 +359,15 @@ Common situations include:
 - Expired login sessions
 - Database connection problems
 - Temporary server connection problems
+- Invalid or duplicate completion dates
+- Requests to access or delete unavailable records
+- Attempts to restore completed archived tasks without maintenance history
 
 Unexpected server errors are recorded in private log files instead of displaying sensitive technical information to users.
 
 A temporary connection problem does not automatically log the user out.
+
+Database transactions help prevent incomplete changes when an error occurs during task completion or deletion.
 
 ## 11. Responsive Design
 
@@ -273,6 +391,10 @@ Private configuration files, helper files, and server logs are stored outside th
 
 A PowerShell script is included to prepare the public and private files for deployment.
 
+The script checks that required application files and API endpoints are included in the deployment packages.
+
+Database migrations are applied separately before deploying application updates that require database changes.
+
 Additional setup information is available in the [Installation and Deployment Guide](installation-deployment.md).
 
 ## 13. Current Limitations
@@ -286,6 +408,10 @@ The current version has several limitations that could be addressed in future de
 - Changes made on another device may require refreshing the page.
 - Maintenance history displays the current task name and category rather than the original information.
 - Monthly recurring dates may shift when adjusted for shorter months.
+- Individual maintenance history records cannot be edited.
+- Permanently deleted tasks and history cannot be recovered through the application.
+- The completed maintenance count reflects remaining history records rather than all previous completions.
+- The most recent completion date remains stored for preserved tasks even after their maintenance history is deleted.
 - Testing is primarily performed manually.
 
 These limitations provide opportunities to improve the application in future versions.
