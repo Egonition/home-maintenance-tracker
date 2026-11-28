@@ -1,6 +1,6 @@
 # Home Maintenance Tracker – Installation and Deployment Guide
 
-This guide explains how to set up the application on a local computer, deploy it to a web server, and troubleshoot common problems.
+This guide explains how to set up the application on a local computer, deploy it to a web server, update an existing installation, and troubleshoot common problems.
 
 ## 1. System Requirements
 
@@ -57,6 +57,10 @@ This will create the `home_maintenance_tracker` database with the following tabl
 
 The categories table should contain eight maintenance categories.
 
+The maintenance_tasks table includes a `last_completed_date` column used to track the most recent completion of a task, even when its maintenance history is deleted.
+
+If updating an existing database, follow the migration instructions in Section 14 instead of importing the initial schema.
+
 ### Create a Database User
 
 Create a separate database user for the application instead of using the root account.
@@ -70,7 +74,17 @@ Run the following SQL commands using an administrative database account:
     ON home_maintenance_tracker.*
     TO 'hmt_app'@'localhost';
 
+    GRANT DELETE
+    ON home_maintenance_tracker.maintenance_tasks
+    TO 'hmt_app'@'localhost';
+
+    GRANT DELETE
+    ON home_maintenance_tracker.maintenance_history
+    TO 'hmt_app'@'localhost';
+
 Replace the example password with your own password.
+
+DELETE permissions are required to permanently delete maintenance tasks and maintenance history. These permissions are limited to the tables that require them.
 
 ## 4. Configure the Backend
 
@@ -133,7 +147,13 @@ Keep MySQL and both terminals running while using the application locally.
 
 ### Verify the Installation
 
-Create a test account, log in, and create a maintenance task. Verify that the task can be edited, completed, archived, and restored.
+Create a test account, log in, and create several maintenance tasks.
+
+Verify that tasks can be edited, completed, archived, restored, and permanently deleted.
+
+Create a recurring task and verify that its next due date is calculated correctly. Delete its maintenance history and verify that the task and its schedule are preserved.
+
+Test individual history deletion and the Clear History feature using disposable test records.
 
 Log out and log back in to make sure your information was saved.
 
@@ -154,15 +174,17 @@ Using cPanel:
 1. Create a database for the application.
 2. Create a database user.
 3. Assign the user to the database.
-4. Grant SELECT, INSERT, and UPDATE permissions.
+4. Grant SELECT, INSERT, UPDATE, and DELETE permissions.
 5. Open phpMyAdmin and select the new database.
 6. Import the database schema.
+
+If table-specific permissions are available, limit DELETE permissions to the maintenance_tasks and maintenance_history tables.
 
 Before importing, make a copy of `database/schema.sql` and remove the `CREATE DATABASE` and `USE` statements.
 
 Keep the remaining table definitions and InnoDB settings unchanged.
 
-Verify that all five tables were created and that the categories table contains eight records.
+Verify that all five tables were created, the categories table contains eight records, and the maintenance_tasks table includes the `last_completed_date` column.
 
 Do not import the initial database schema over an existing database containing user information.
 
@@ -237,7 +259,11 @@ The script creates two ZIP files:
 
 Both files are saved in the `deployment/` directory.
 
-Private database credentials are not included in these files.
+The script checks that required application files and API endpoints are included before creating the ZIP files.
+
+Private database credentials and database SQL files are not included in these files.
+
+Database migrations must be applied separately before deploying an update that requires database changes.
 
 The script is designed for Windows PowerShell. Other operating systems may require manual packaging.
 
@@ -310,11 +336,23 @@ After uploading the application, verify the following:
 - Account registration and login work.
 - Maintenance categories are available.
 - Tasks can be created, edited, completed, archived, and restored.
+- Dashboard tasks are displayed in order of earliest due date.
+- Overdue tasks are clearly identified.
 - Recurring maintenance dates are calculated correctly.
 - Maintenance history is saved.
-- Users can only access their own maintenance records.
+- Tasks and their associated history can be permanently deleted.
+- Individual maintenance history records can be deleted.
+- All maintenance history can be cleared.
+- Active, recurring, and archived tasks are preserved when history is cleared.
+- Completed non-recurring tasks without history are removed unless archived.
+- Recurring tasks retain their most recent completion date after history deletion.
+- Duplicate and backdated recurring completions are prevented.
+- Completed archived tasks without history cannot be restored.
+- Users can only access, modify, and delete their own maintenance records.
 - Login restrictions and request security work correctly.
 - The application works on desktop, tablet, and mobile devices.
+
+Use a separate test account when testing deletion features to avoid removing actual maintenance records.
 
 Remove any temporary diagnostic files after testing.
 
@@ -326,15 +364,80 @@ When changes are ready to be deployed:
 
 1. Test the changes locally.
 2. Commit and push the changes to GitHub.
-3. Back up the production database and application files.
-4. Run the deployment script.
-5. Apply any required database updates.
-6. Upload and extract the updated public and private files.
-7. Preserve the production database configuration and hosting settings.
-8. Remove outdated files when safe and delete uploaded ZIP files.
-9. Test the live application.
+3. Run the deployment script.
+4. Temporarily restrict access to the live application during the update.
+5. Back up the production database and application files.
+6. Apply any required database migrations.
+7. Update database user permissions if needed.
+8. Upload and extract the updated public and private files.
+9. Preserve the production database configuration and hosting settings.
+10. Remove outdated files when safe and delete uploaded ZIP files.
+11. Test the live application before restoring normal access.
 
 Do not replace the production database or database credentials with your local development information.
+
+### Database Migrations
+
+Database migrations are located in the `database/migrations/` directory.
+
+| Migration | Purpose |
+| --- | --- |
+| `001_login_limits.sql` | Adds the table used to limit unsuccessful login attempts. |
+| `002_last_completed_date.sql` | Adds completion date tracking to maintenance tasks. |
+
+Migrations allow existing databases to be updated without recreating the database or removing existing user information.
+
+New installations using the latest database schema do not need migrations that are already included in the schema.
+
+Only apply migrations that have not already been applied to the database.
+
+### Completion Date Migration
+
+The `002_last_completed_date.sql` migration adds the `last_completed_date` column to the maintenance_tasks table and fills it using the most recent completion date available in each task's existing maintenance history.
+
+To apply this migration:
+
+1. Back up the database.
+2. Open phpMyAdmin.
+3. Select the existing application database.
+4. Verify that the `last_completed_date` column does not already exist in the maintenance_tasks table.
+5. Open the Import tab.
+6. Select `database/migrations/002_last_completed_date.sql`.
+7. Run the import.
+8. Verify that the new column exists.
+9. Verify that tasks with existing maintenance history have their most recent completion date recorded.
+
+Tasks without existing maintenance history may have an empty last completion date. Completion dates from previously deleted history cannot be recovered by this migration.
+
+Apply this migration before uploading the updated application files. The updated backend requires this column to process maintenance task completions.
+
+If the migration fails, resolve the issue before continuing with the deployment.
+
+### Updating Database Permissions
+
+Existing installations may require additional database permissions to support permanent task deletion and maintenance history deletion.
+
+For local installations, run the following commands using an administrative database account:
+
+    GRANT DELETE
+    ON home_maintenance_tracker.maintenance_tasks
+    TO 'hmt_app'@'localhost';
+
+    GRANT DELETE
+    ON home_maintenance_tracker.maintenance_history
+    TO 'hmt_app'@'localhost';
+
+Replace the example database username and host with the existing application's database account.
+
+For production installations:
+
+1. Open cPanel.
+2. Open the database management section.
+3. Locate the application's database and assigned user.
+4. Add DELETE permission while keeping the existing permissions.
+5. Save the changes.
+
+The application does not require permission to create, alter, or drop database tables during normal use.
 
 ## 15. Backups and Recovery
 
@@ -349,7 +452,9 @@ Keep backups in a secure location outside the public website directory.
 
 GitHub stores previous versions of the source code but does not back up user information stored in the database.
 
-If an update fails, restore the previous working application files. Only restore a database backup when necessary, since newer user information could be lost.
+Permanently deleted tasks and maintenance history cannot be recovered through the application.
+
+If an update fails, restore the previous working application files and verify that they remain compatible with the database. Only restore a database backup when necessary, since newer user information could be lost.
 
 ## 16. Troubleshooting
 
@@ -359,6 +464,12 @@ If an update fails, restore the previous working application files. Only restore
 | Application cannot connect to the backend | Verify that the PHP server is running locally or that the production backend files are in the correct directories. |
 | Database connection fails | Check the database name, username, password, permissions, and PDO MySQL extension. |
 | Database import fails | Verify that the correct database is selected and that the schema uses InnoDB. |
+| Tasks or maintenance history cannot be deleted | Verify that the application database user has DELETE permissions on the required tables. |
+| Task completion fails after an update | Verify that the completion date migration was applied and that the last_completed_date column exists. |
+| Database migration reports a duplicate column | Check whether the migration has already been applied before attempting to run it again. |
+| Recurring task completion date is rejected | Verify that the completion date is after the previous completion and is not in the future. |
+| Completed archived task cannot be restored | Verify that the task still has maintenance history. If its history was deleted, the task can be permanently deleted instead. |
+| New features do not work after deployment | Verify that the updated frontend and all required API files were uploaded. |
 | Refreshing a page displays a 404 error | Verify that the .htaccess file exists and that Apache rewrite rules are enabled. |
 | Internal server error | Check the PHP error logs, file permissions, and application configuration. |
 | HTTPS certificate warning | Verify that the SSL certificate is valid and matches the website domain. |
