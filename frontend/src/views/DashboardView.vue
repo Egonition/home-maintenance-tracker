@@ -226,7 +226,10 @@ async function handleArchiveTask(task) {
           <p class="stat-number upcoming">{{ upcomingCount }}</p>
         </div>
 
-        <div class="stat-card">
+        <div
+          class="stat-card"
+          :class="{ 'has-overdue': overdueCount > 0 }"
+        >
           <h3>Overdue Tasks</h3>
           <p class="stat-number overdue">{{ overdueCount }}</p>
         </div>
@@ -269,6 +272,9 @@ async function handleArchiveTask(task) {
               <tr
                 v-for="task in sortedTasks"
                 :key="task.id"
+                :class="{
+                  'overdue-row': getTaskStatus(task) === 'Overdue'
+                }"
               >
                 <td>
                   {{ task.name }}
@@ -543,8 +549,9 @@ td {
 }
 
 .status.overdue {
-  background: #fee2e2;
-  color: #b91c1c;
+  background: #dc2626;
+  color: white;
+  font-weight: 700;
 }
 
 .empty-message {
@@ -663,7 +670,6 @@ td {
   color: #b91c1c;
 }
 
-
 /* Keep task buttons inside their table cell. */
 .task-actions {
   display: flex;
@@ -739,5 +745,31 @@ button:disabled {
   .modal-field input, .modal-field textarea { font-size: 16px; }
   .modal-actions { flex-wrap: wrap; }
   .modal-actions button { flex: 1 1 120px; min-height: 44px; }
+}
+
+/* Highlight overdue maintenance tasks. */
+.task-table .overdue-row td {
+  background: #fef2f2;
+}
+
+.task-table .overdue-row td:first-child {
+  box-shadow: inset 4px 0 0 #dc2626;
+  font-weight: 600;
+}
+
+.task-table .overdue-row td:nth-child(3) {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+/* Emphasize the overdue card when tasks require attention. */
+.stat-card.has-overdue {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  border-top-color: #dc2626;
+}
+
+.stat-card.has-overdue h3 {
+  color: #b91c1c;
 }
 </style>
