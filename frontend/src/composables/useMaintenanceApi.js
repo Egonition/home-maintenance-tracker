@@ -248,6 +248,26 @@ async function deleteTask(taskId) {
   )
 }
 
+// Permanently delete an individual maintenance history record.
+async function deleteHistory(historyId) {
+  return await saveRequest(
+    'history/delete.php',
+    {
+      history_id: Number(historyId)
+    }
+  )
+}
+
+// Permanently clear all maintenance history for the current user.
+async function clearHistory() {
+  return await saveRequest(
+    'history/clear.php',
+    {
+      confirm: true
+    }
+  )
+}
+
 // Record completion details; use zero when no cost is entered.
 async function completeTask(taskId, completion) {
   return await saveRequest(
@@ -301,6 +321,8 @@ export function useMaintenanceApi() {
     archiveTask,
     restoreTask,
     deleteTask,
-    completeTask
+    completeTask,
+    deleteHistory,
+    clearHistory
   }
 }

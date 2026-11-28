@@ -2,11 +2,9 @@
 
 // Restore an archived task without changing its completion status.
 
-// Return JSON to the frontend and prevent caching of the response.
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
 
-// Locate the shared backend files for this installation.
 require_once __DIR__ . '/../bootstrap.php';
 require_once HMT_BACKEND_ROOT . '/helpers/request.php';
 
@@ -15,7 +13,6 @@ rejectCrossSiteRequest();
 
 require_once HMT_BACKEND_ROOT . '/helpers/auth.php';
 
-// Use the logged-in user ID from the session. POST requests also require a security token.
 $userId = requireAuth();
 
 require_once HMT_BACKEND_ROOT . '/config/database.php';
@@ -25,7 +22,55 @@ $data = readTaskRequest();
 $taskId = validateTaskId($data);
 
 try {
-    // Clear the archive flag only for an archived task owned by this user.
+    $pdo->beginTransaction();
+
+    // Retrieve and lock the task belonging to the current user.
+    $stmt = $pdo->prepare(
+        'SELECT *
+         FROM maintenance_tasks
+         WHERE task_id = ?
+         AND user_id = ?
+         FOR UPDATE'
+    );
+
+    $stmt->execute([$taskId, $userId]);
+
+    $task = $stmt->fetch();
+
+    if (!$task) {
+        $pdo->rollBack();
+
+        taskError(404, 'Maintenance task not found.');
+    }
+
+    if (!$task['is_archived']) {
+        $pdo->rollBack();
+
+        taskError(409, 'Maintenance task is not archived.');
+    }
+
+    // Prevent restoring completed tasks without maintenance history.
+    if ($task['status'] === 'completed') {
+        $stmt = $pdo->prepare(
+            'SELECT history_id
+             FROM maintenance_history
+             WHERE task_id = ?
+             LIMIT 1'
+        );
+
+        $stmt->execute([$taskId]);
+
+        if (!$stmt->fetch()) {
+            $pdo->rollBack();
+
+            taskError(
+                409,
+                'This completed task cannot be restored because its maintenance history has been deleted. You can permanently delete it instead.'
+            );
+        }
+    }
+
+    // Restore the archived task.
     $stmt = $pdo->prepare(
         'UPDATE maintenance_tasks
          SET is_archived = 0
@@ -34,20 +79,9 @@ try {
          AND is_archived = 1'
     );
 
-    $stmt->execute([
-        $taskId,
-        $userId
-    ]);
+    $stmt->execute([$taskId, $userId]);
 
-    // Check ownership before reporting that the task is not archived.
-    if ($stmt->rowCount() === 0) {
-        findOwnedTask($pdo, $taskId, $userId);
-
-        taskError(
-            409,
-            'Maintenance task is not archived.'
-        );
-    }
+    $pdo->commit();
 
     echo json_encode([
         'message' => 'Maintenance task restored successfully.',
@@ -55,7 +89,10 @@ try {
     ]);
 
 } catch (PDOException $e) {
-    // Log technical details on the server instead of exposing them to the frontend.
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+
     error_log($e->getMessage());
 
     http_response_code(500);

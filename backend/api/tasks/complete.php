@@ -129,19 +129,9 @@ try {
         );
     }
 
-    // Reject a repeated or earlier completion
-    // for a recurring task
+    // Prevent repeated or backdated recurring completions.
     if ($task['is_recurring']) {
-        $stmt = $pdo->prepare(
-            'SELECT MAX(completed_date)
-             FROM maintenance_history
-             WHERE task_id = ?'
-        );
-
-        $stmt->execute([$taskId]);
-
-        // Require recurring completions to be later than the previous recorded completion.
-        $lastCompletedDate = $stmt->fetchColumn();
+        $lastCompletedDate = $task['last_completed_date'];
 
         if (
             $lastCompletedDate &&
@@ -191,15 +181,17 @@ try {
         // Keep recurring tasks pending
         $stmt = $pdo->prepare(
             'UPDATE maintenance_tasks
-             SET due_date = ?,
-                 status = ?
-             WHERE task_id = ?
-             AND user_id = ?'
+            SET due_date = ?,
+                status = ?,
+                last_completed_date = ?
+            WHERE task_id = ?
+            AND user_id = ?'
         );
 
         $stmt->execute([
             $nextDueDate,
             'pending',
+            $completedDate,
             $taskId,
             $userId
         ]);
@@ -210,13 +202,15 @@ try {
         // Mark non-recurring tasks as completed
         $stmt = $pdo->prepare(
             'UPDATE maintenance_tasks
-             SET status = ?
-             WHERE task_id = ?
-             AND user_id = ?'
+            SET status = ?,
+                last_completed_date = ?
+            WHERE task_id = ?
+            AND user_id = ?'
         );
 
         $stmt->execute([
             'completed',
+            $completedDate,
             $taskId,
             $userId
         ]);

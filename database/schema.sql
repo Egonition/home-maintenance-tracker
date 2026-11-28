@@ -41,6 +41,7 @@ CREATE TABLE maintenance_tasks (
     task_name VARCHAR(150) NOT NULL,
     description TEXT,
     due_date DATE NOT NULL,
+    last_completed_date DATE DEFAULT NULL,
     -- Pending tasks still need attention; completed tasks are finished.
     status VARCHAR(20) NOT NULL DEFAULT 'pending',
     -- Recurring tasks repeat after a set number of days, weeks, months or years.
