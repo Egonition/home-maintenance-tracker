@@ -77,7 +77,23 @@ $requiredFiles = @(
     "index.html",
     "favicon.svg",
     ".htaccess",
-    "api/bootstrap.php"
+    "api/bootstrap.php",
+    "api/categories.php",
+    "api/auth/csrf.php",
+    "api/auth/login.php",
+    "api/auth/logout.php",
+    "api/auth/register.php",
+    "api/auth/session.php",
+    "api/tasks/list.php",
+    "api/tasks/create.php",
+    "api/tasks/update.php",
+    "api/tasks/complete.php",
+    "api/tasks/archive.php",
+    "api/tasks/restore.php",
+    "api/tasks/delete.php",
+    "api/history/list.php",
+    "api/history/delete.php",
+    "api/history/clear.php"
 )
 
 foreach ($file in $requiredFiles) {
